@@ -1,1 +1,2250 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Rekod Tabung Khairat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+    }
+    .font-sijil {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Tema Merah Tua Gelap Pekat (Deep Dark Maroon / Crimson) */
+    .bg-maroon-dark {
+      background-color: #3d0711;
+    }
+    .bg-maroon-mid {
+      background-color: #540b18;
+    }
+    .bg-maroon-accent {
+      background-color: #721022;
+    }
+    .text-maroon-dark {
+      color: #3d0711;
+    }
+    .border-maroon-dark {
+      border-color: #3d0711;
+    }
+    /* Gaya cetakan bersih untuk Laporan & Sijil TKK */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #kawasanCetakanRasmi,
+      #kawasanCetakanRasmi * {
+        visibility: visible;
+      }
+      #kawasanCetakanRasmi {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 12px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+  <!-- Kawasan Tersembunyi Khusus untuk Cetakan Rasmi (Senarai / Kematian / Kampung / Sijil) -->
+  <div id="kawasanCetakanRasmi" class="hidden"></div>
 
+  <!-- Modal Pengesahan Padam Rekod -->
+  <div id="modalPadam" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 font-bold">
+          !
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Sahkan Padam Rekod</h3>
+      </div>
+      <p id="teksModalPadam" class="mt-3 text-sm text-slate-600 leading-relaxed">
+        Adakah anda pasti mahu memadam rekod ahli ini? Tindakan ini tidak boleh diundurkan.
+      </p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          id="butangBatalPadam"
+          class="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          id="butangSahkanPadam"
+          class="rounded-full bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition shadow-sm"
+        >
+          Ya, Padam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Daftar / Kemas Kini Rekod Ahli (10 Lajur Lengkap) -->
+  <div id="modalBorangAhli" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200 my-8">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div>
+          <span class="inline-block rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-[#3d0711] uppercase tracking-wider">
+            Borang Rekod Keahlian
+          </span>
+          <h3 id="tajukModalAhli" class="mt-1 text-xl font-bold text-slate-900">Daftar Ahli Baharu</h3>
+        </div>
+        <button
+          type="button"
+          id="butangTutupModalAhli"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+          aria-label="Tutup borang"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="borangAhli" class="mt-5 space-y-4">
+        <input type="hidden" id="ahliId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- NAMA -->
+          <div class="sm:col-span-2">
+            <label for="nama" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Nama Penuh <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="nama"
+              placeholder="Masukkan nama penuh"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- NO K/P -->
+          <div>
+            <label for="noKp" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              No. K/P <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="noKp"
+              placeholder="Masukkan no. kad pengenalan"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- KAMPUNG -->
+          <div>
+            <label for="kampung" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Kampung <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="kampung"
+              list="senaraiCadanganKampung"
+              placeholder="Masukkan nama kampung"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- ALAMAT RUMAH -->
+          <div class="sm:col-span-2">
+            <label for="alamatRumah" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Alamat Rumah <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="alamatRumah"
+              placeholder="Masukkan alamat rumah"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- KAWASAN PENGUTIP -->
+          <div>
+            <label for="kawasanPengutip" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Kawasan Pengutip <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="kawasanPengutip"
+              placeholder="Masukkan kawasan pengutip"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- NO KEAHLIAN -->
+          <div>
+            <label for="noKeahlian" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              No. Keahlian <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="noKeahlian"
+              placeholder="Masukkan no. keahlian"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- TARIKH KEAHLIAN -->
+          <div>
+            <label for="tarikhKeahlian" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Tarikh Keahlian <span class="text-red-600">*</span>
+            </label>
+            <input
+              type="date"
+              id="tarikhKeahlian"
+              required
+              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <!-- CATATAN -->
+          <div>
+            <label for="catatan" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Catatan
+            </label>
+            <select
+              id="catatan"
+              class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            >
+              <option value="Aktif">Aktif</option>
+              <option value="Tidak Aktif">Tidak Aktif</option>
+              <option value="LAIN_LAIN">Lain-lain</option>
+            </select>
+            <div id="bekasCatatanManual" class="hidden mt-2">
+              <input
+                type="text"
+                id="catatanManual"
+                placeholder="Sila nyatakan catatan secara manual..."
+                class="w-full rounded-2xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-950 placeholder-rose-400 focus:border-[#3d0711] focus:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              />
+            </div>
+          </div>
+
+          <!-- TARIKH MENINGGAL -->
+          <div class="sm:col-span-2">
+            <label for="tarikhMeninggal" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Tarikh Meninggal <span class="font-normal normal-case text-slate-500">(Pilihan — kosongkan jika ahli masih aktif)</span>
+            </label>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input
+                type="date"
+                id="tarikhMeninggal"
+                class="w-full flex-1 rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              />
+              <button
+                type="button"
+                id="butangKosongkanTarikhMeninggal"
+                class="shrink-0 rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:border-[#3d0711] hover:text-[#3d0711] transition whitespace-nowrap"
+              >
+                Kosongkan Tarikh
+              </button>
+            </div>
+            <p id="petunjukStatusKematian" class="mt-1.5 text-xs font-medium text-slate-500 min-h-[16px]"></p>
+          </div>
+        </div>
+
+        <div id="mesejBorangModal" class="min-h-[20px] text-sm font-medium"></div>
+
+        <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+          <button
+            type="button"
+            id="butangBatalModalAhli"
+            class="rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            class="rounded-full bg-[#3d0711] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#540b18] transition shadow-md"
+          >
+            Simpan Rekod
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Datalist cadangan bagi Catatan & Kampung -->
+  <datalist id="senaraiCadanganCatatan">
+    <option value="Aktif"></option>
+    <option value="Tertunggak"></option>
+    <option value="Tidak Aktif"></option>
+    <option value="Meninggal Dunia"></option>
+    <option value="Pindah Kariah"></option>
+  <!-- Datalist cadangan bagi Kampung -->
+  <datalist id="senaraiCadanganKampung"></datalist>
+
+  <!-- Paparan Log Masuk Pentadbir / AJK -->
+  <main id="paparanLogMasuk" class="mx-auto max-w-md px-4 py-10 sm:py-16">
+    <div class="overflow-hidden rounded-3xl bg-white shadow-xl border border-slate-200">
+      <div class="bg-[#3d0711] px-6 py-7 text-white">
+        <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-300">
+          Tabung Khairat Kematian
+        </span>
+        <h1 class="mt-3 text-xl sm:text-2xl font-extrabold tracking-tight uppercase leading-snug">
+          MASJID AL - IDRISI<br />MUKIM BANGGOL SETOL
+        </h1>
+        <p class="mt-1.5 text-xs text-rose-200">
+          Portal Pentadbiran &amp; Rekod Keahlian Khairat
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900">Log Masuk Pentadbir / AJK</h2>
+        <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Sila log masuk menggunakan e-mel pentadbir Firebase atau gunakan Mod Demo Tempatan untuk terus mengurus data.
+        </p>
+
+        <div
+          id="notisKonfigurasi"
+          class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 leading-relaxed"
+        >
+          <p class="font-bold">Mod Simpanan Tempatan / Demo Sedia Digunakan</p>
+          <p class="mt-1">
+            Masukkan sebarang e-mel dan kata laluan untuk log masuk segera. Konfigurasi Firebase juga boleh dikemas kini pada menu <span class="font-semibold">Tetapan</span>.
+          </p>
+        </div>
+
+        <form id="borangLogMasuk" class="mt-5 space-y-4">
+          <div>
+            <label for="emelPentadbir" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Alamat E-mel Pentadbir
+            </label>
+            <input
+              type="email"
+              id="emelPentadbir"
+              value="pentadbir@masjidalidrisi.my"
+              placeholder="pentadbir@masjidalidrisi.my"
+              required
+              class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <div>
+            <label for="kataLaluanPentadbir" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+              Kata Laluan
+            </label>
+            <input
+              type="password"
+              id="kataLaluanPentadbir"
+              value="admin1234"
+              placeholder="Masukkan kata laluan"
+              required
+              class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-full bg-[#3d0711] px-6 py-3 text-sm font-bold text-white hover:bg-[#540b18] active:scale-[0.99] transition shadow-md"
+          >
+            Log Masuk ke Sistem
+          </button>
+
+          <button
+            type="button"
+            id="butangLogMasukDemo"
+            class="w-full rounded-full border-2 border-[#3d0711] bg-rose-50 px-6 py-2.5 text-sm font-bold text-[#3d0711] hover:bg-rose-100 active:scale-[0.99] transition"
+          >
+            Log Masuk Pantas (Mod Demo)
+          </button>
+        </form>
+
+        <div id="mesejLogMasuk" class="mt-4 min-h-[20px] text-sm font-medium"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Paparan Utama Sistem (Selepas Log Masuk) -->
+  <div id="paparanSistem" class="hidden mx-auto max-w-[1400px] px-3 sm:px-6 py-4 sm:py-6">
+    <!-- 1. BANNER HEADER ATAS (Merah Tua Gelap Pekat, sudut melengkung 24px) -->
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#3d0711] via-[#4a0915] to-[#2b040b] px-6 py-6 sm:px-9 sm:py-7 text-white shadow-xl">
+      <!-- Hiasan bulat lembut di latar -->
+      <div class="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-white/5"></div>
+      <div class="pointer-events-none absolute right-24 -bottom-16 h-40 w-40 rounded-full bg-amber-500/10"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="min-w-0 flex-1">
+          <!-- Tajuk Utama & Nama Masjid dalam Satu Baris -->
+          <div class="flex flex-wrap xl:flex-nowrap items-baseline gap-x-3 gap-y-1">
+            <h1 class="text-lg sm:text-xl xl:text-2xl font-extrabold tracking-tight text-amber-300 whitespace-nowrap">
+              Sistem Tabung Khairat Kematian
+            </h1>
+            <span class="hidden sm:inline text-white/35 font-light text-xl">|</span>
+            <p id="bannerNamaMasjid" class="text-base sm:text-lg xl:text-xl font-bold tracking-tight text-white xl:truncate">
+              Masjid Al - Idrisi Mukim Banggol Setol
+            </p>
+          </div>
+
+          <!-- Kapsul Tarikh Semasa -->
+          <div class="mt-3.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-white backdrop-blur-xs">
+            <svg class="h-4 w-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="paparanTarikhSemasa">Isnin, 14 Disember 2026</span>
+          </div>
+        </div>
+
+        <!-- Kanan Atas Banner: Notifikasi Loceng & Kapsul Log Keluar (Satu Baris) -->
+        <div class="flex items-center gap-3 shrink-0 self-end lg:self-center">
+          <!-- Butang Loceng Notifikasi -->
+          <div class="relative">
+            <button
+              type="button"
+              id="butangLoceng"
+              aria-label="Notifikasi Kematian & Rekod"
+              class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-300 hover:bg-white/20 transition"
+            >
+              <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2a7 7 0 00-7 7v4.29l-1.71 1.7A1 1 0 004 17h16a1 1 0 00.71-1.71L19 13.29V9a7 7 0 00-7-7zm0 20a3 3 0 002.83-2H9.17A3 3 0 0012 22z" />
+              </svg>
+              <span
+                id="lencanaNotifikasi"
+                class="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white ring-2 ring-[#3d0711]"
+              >
+                0
+              </span>
+            </button>
+
+            <!-- Dropdown Ringkasan Notifikasi -->
+            <div
+              id="panelNotifikasi"
+              class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-3xl bg-white p-4 text-slate-800 shadow-2xl border border-slate-200 z-30"
+            >
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#3d0711]">Ringkasan Notifikasi</span>
+                <span id="statusNotifikasiTag" class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-[#3d0711]">Terkini</span>
+              </div>
+              <div id="senaraiNotifikasi" class="mt-3 space-y-2 text-xs text-slate-600 max-h-60 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Butang Kapsul Log Keluar -->
+          <button
+            type="button"
+            id="butangLogKeluar"
+            class="whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 transition"
+          >
+            Log Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Pemberitahuan Status Operasi Global -->
+    <div id="mesejGlobal" class="hidden mt-4 rounded-full bg-emerald-50 border border-emerald-200 px-5 py-2.5 text-sm font-medium text-emerald-800 shadow-xs"></div>
+
+    <!-- 2. SUSUN ATUR UTAMA: SIDEBAR KIRI + KANDUNGAN KANAN -->
+    <div class="mt-6 flex flex-col lg:flex-row gap-6 items-start">
+      <!-- SIDEBAR KIRI -->
+      <aside class="w-full lg:w-72 shrink-0 rounded-3xl bg-white p-4 shadow-sm border border-slate-200/80">
+        <!-- Kad Mini Masjid di Bahagian Atas Sidebar -->
+        <div class="rounded-2xl bg-[#3d0711] p-4 text-white shadow-inner">
+          <p id="sidebarNamaMasjid" class="text-xs font-extrabold uppercase tracking-wide leading-snug">
+            MASJID AL - IDRISI<br />MUKIM BANGGOL SETOL
+          </p>
+          <p id="sidebarSubtajuk" class="mt-1 text-[11px] font-medium text-rose-200">
+            Tabung Khairat Kematian
+          </p>
+        </div>
+
+        <!-- Menu Navigasi Kapsul Mengikut Susunan Tepat: 1. Utama, 2. Senarai Rekod, 3. Sijil TKK, 4. Tetapan -->
+        <nav aria-label="Navigasi Sistem" class="mt-4 flex flex-row lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0">
+          <!-- 1. Utama -->
+          <button
+            type="button"
+            data-nav="utama"
+            class="nav-item flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold transition whitespace-nowrap bg-[#3d0711] text-white shadow-md"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+            </svg>
+            <span>Utama</span>
+          </button>
+
+          <!-- 2. Senarai Rekod -->
+          <button
+            type="button"
+            data-nav="senarai-rekod"
+            class="nav-item flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold transition whitespace-nowrap text-slate-700 hover:bg-rose-50 hover:text-[#3d0711]"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span>Senarai Rekod</span>
+          </button>
+
+          <!-- 3. Sijil TKK -->
+          <button
+            type="button"
+            data-nav="sijil-tkk"
+            class="nav-item flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold transition whitespace-nowrap text-slate-700 hover:bg-rose-50 hover:text-[#3d0711]"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+            </svg>
+            <span>Sijil TKK</span>
+          </button>
+
+          <!-- 4. Tetapan -->
+          <button
+            type="button"
+            data-nav="tetapan"
+            class="nav-item flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold transition whitespace-nowrap text-slate-700 hover:bg-rose-50 hover:text-[#3d0711]"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Tetapan</span>
+          </button>
+        </nav>
+
+        <!-- Status Akaun Pentadbir -->
+        <div class="mt-4 pt-3 border-t border-slate-100 px-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pentadbir Aktif</p>
+          <p id="infoPengguna" class="mt-0.5 truncate text-xs font-medium text-slate-600">pentadbir@masjidalidrisi.my</p>
+        </div>
+      </aside>
+
+      <!-- KAWASAN KANDUNGAN UTAMA KANAN -->
+      <main class="w-full flex-1 min-w-0">
+        <!-- ========================================================= -->
+        <!-- HALAMAN 1: UTAMA (DASHBOARD ANALISA)                      -->
+        <!-- ========================================================= -->
+        <section id="halaman-utama" class="halaman-kandungan space-y-6">
+          <!-- Bar Tajuk & Butang Kapsul Daftar Ahli Baharu -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <svg class="h-5 w-5 text-[#3d0711]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Analisa Rekod Ahli &amp; Khairat</h2>
+            </div>
+
+            <button
+              type="button"
+              id="butangDaftarUtama"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-[#b45309] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#92400e] transition shadow-md self-start sm:self-auto"
+            >
+              <span>+</span>
+              <span>Daftar Ahli Baharu</span>
+            </button>
+          </div>
+
+          <!-- 3 Kad Statistik Utama (Gaya Rujukan dengan Aksen Sisi Kiri Merah Tua Pekat) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Kad 1 -->
+            <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200/80 border-l-[5px] border-l-[#3d0711]">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">JUMLAH KESELURUHAN AHLI</p>
+              <div class="mt-2 flex items-baseline gap-3">
+                <span id="statJumlahAhli" class="text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
+                <span id="statPecahanAktif" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                  0 Aktif
+                </span>
+              </div>
+            </div>
+
+            <!-- Kad 2 -->
+            <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200/80 border-l-[5px] border-l-[#3d0711]">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">REKOD KEMATIAN (KESELURUHAN)</p>
+              <div class="mt-2 flex items-baseline gap-3">
+                <span id="statJumlahKematian" class="text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
+                <span id="statKematianTahunIni" class="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-[#3d0711]">
+                  0 Tahun Ini
+                </span>
+              </div>
+            </div>
+
+            <!-- Kad 3 -->
+            <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200/80 border-l-[5px] border-l-[#3d0711]">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">KAMPUNG TERTINGGI</p>
+              <div class="mt-2">
+                <span id="statKampungTertinggi" class="text-2xl sm:text-3xl font-extrabold text-slate-900">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Carta Bar Taburan Mengikut Kampung (Gaya Rujukan) -->
+          <div class="rounded-3xl bg-white p-5 sm:p-7 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+              <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 text-[#3d0711]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <h3 class="text-base font-bold text-slate-800">Taburan Ahli Mengikut Kampung</h3>
+              </div>
+
+              <!-- Togol Mod Carta: Ahli vs Kematian -->
+              <div class="inline-flex rounded-full bg-slate-100 p-1 self-start">
+                <button
+                  type="button"
+                  id="butangCartaAhli"
+                  class="rounded-full bg-[#3d0711] px-3.5 py-1 text-xs font-bold text-white transition"
+                >
+                  Semua Ahli
+                </button>
+                <button
+                  type="button"
+                  id="butangCartaKematian"
+                  class="rounded-full px-3.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+                >
+                  Rekod Kematian
+                </button>
+              </div>
+            </div>
+
+            <!-- Bekas Carta Bar SVG Responsif -->
+            <div id="bekasCartaKampung" class="w-full overflow-x-auto pb-2"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 2: SENARAI REKOD                                  -->
+        <!-- ========================================================= -->
+        <section id="halaman-senarai-rekod" class="halaman-kandungan hidden space-y-5">
+          <!-- Bar Kawalan & Butang Kapsul Utama -->
+          <div class="rounded-3xl bg-white p-5 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pengurusan Senarai Rekod</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Papar keseluruhan ahli, tapis rekod kematian, lihat kategori kampung atau cetak laporan rasmi.
+                </p>
+              </div>
+
+              <!-- Kumpulan Butang Kapsul (Semua Rekod, Senarai Kematian, Kategori Kampung, Cetak Dropdown, Daftar Ahli) -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Butang Daftar Ahli Baharu -->
+                <button
+                  type="button"
+                  id="butangDaftarSenarai"
+                  class="rounded-full bg-[#b45309] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#92400e] transition shadow-xs"
+                >
+                  + Daftar Ahli
+                </button>
+
+                <!-- Butang Paparan: Semua Rekod -->
+                <button
+                  type="button"
+                  data-subpaparan="semua"
+                  class="subtab-rekod rounded-full bg-[#3d0711] px-4 py-2 text-xs sm:text-sm font-bold text-white transition shadow-xs"
+                >
+                  Semua Rekod
+                </button>
+
+                <!-- Butang Paparan: Senarai Kematian -->
+                <button
+                  type="button"
+                  data-subpaparan="kematian"
+                  class="subtab-rekod rounded-full border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#3d0711] transition"
+                >
+                  Senarai Kematian
+                </button>
+
+                <!-- Butang Paparan Dropdown: Kategori Kampung -->
+                <div class="relative" id="bekasDropdownKategoriKampung">
+                  <button
+                    type="button"
+                    id="butangDropdownKategoriKampung"
+                    data-subpaparan="kampung"
+                    class="subtab-rekod inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#3d0711] transition"
+                  >
+                    <span id="labelButangKategoriKampung">Kategori Kampung</span>
+                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  <!-- Menu Dropdown Kategori Kampung -->
+                  <div
+                    id="menuDropdownKategoriKampung"
+                    class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-64 max-h-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-xl border border-slate-200 z-30"
+                  ></div>
+                </div>
+
+                <!-- Butang Cetak (Dropdown: Senarai Rekod, Senarai Kematian, Kategori Kampung) -->
+                <div class="relative" id="bekasDropdownCetak">
+                  <button
+                    type="button"
+                    id="butangDropdownCetak"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#540b18] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#3d0711] transition shadow-xs"
+                  >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>Cetak</span>
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  <!-- Menu Dropdown Cetak -->
+                  <div
+                    id="menuDropdownCetak"
+                    class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-xl border border-slate-200 z-30"
+                  >
+                    <button
+                      type="button"
+                      data-cetak="senarai-rekod"
+                      class="w-full text-left rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#3d0711] transition"
+                    >
+                      Senarai Rekod
+                    </button>
+                    <button
+                      type="button"
+                      data-cetak="senarai-kematian"
+                      class="mt-1 w-full text-left rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#3d0711] transition"
+                    >
+                      Senarai Kematian
+                    </button>
+                    <button
+                      type="button"
+                      data-cetak="kategori-kampung"
+                      class="mt-1 w-full text-left rounded-full px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#3d0711] transition"
+                    >
+                      Kategori kampung
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Carian & Tapisan (Kapsul) -->
+            <div id="barCarianRekod" class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input
+                type="text"
+                id="kotakCarian"
+                placeholder="Cari nama, no. K/P, kampung, alamat, pengutip atau no. keahlian..."
+                class="w-full sm:col-span-2 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              />
+              <select
+                id="tapisKampung"
+                aria-label="Tapis Kampung atau Kawasan Pengutip"
+                class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-900 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              >
+                <option value="SEMUA">Semua Kampung / Pengutip</option>
+              </select>
+              <select
+                id="tapisCatatan"
+                aria-label="Tapis Catatan atau Status"
+                class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm text-slate-900 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              >
+                <option value="SEMUA">Semua Catatan</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Tertunggak">Tertunggak</option>
+                <option value="Tidak Aktif">Tidak Aktif</option>
+                <option value="MENINGGAL">Meninggal Dunia</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Paparan Sub-1 & Sub-2: Jadual Senarai Rekod / Senarai Kematian -->
+          <div id="bekasJadualRekod" class="overflow-x-auto rounded-3xl bg-white shadow-sm border border-slate-200/80">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="bg-[#3d0711] text-white text-xs font-bold uppercase tracking-wider">
+                  <th class="py-3.5 px-3 text-center whitespace-nowrap border-r border-white/10">BIL</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">NAMA</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">NO K/P</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">KAMPUNG</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">ALAMAT RUMAH</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">KAWASAN PENGUTIP</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">NO KEAHLIAN</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">TARIKH KEAHLIAN</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">CATATAN</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">TARIKH MENINGGAL</th>
+                  <th class="py-3.5 px-4 text-center whitespace-nowrap">TINDAKAN</th>
+                </tr>
+              </thead>
+              <tbody id="senaraiAhli" class="divide-y divide-slate-200 text-sm text-slate-700">
+                <tr>
+                  <td colspan="11" class="py-8 px-4 text-center text-slate-500">Memuatkan data...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Paparan Sub-3: Kategori Kampung (Kad Ringkasan Setiap Kampung + Pecahan Ahli) -->
+          <div id="bekasKategoriKampung" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 3: SIJIL TKK                                      -->
+        <!-- ========================================================= -->
+        <section id="halaman-sijil-tkk" class="halaman-kandungan hidden space-y-6">
+          <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div class="flex-1">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Sijil Keahlian Tabung Khairat Kematian (TKK)</h2>
+                <p class="mt-1 text-xs sm:text-sm text-slate-500">
+                  Pilih ahli daripada senarai untuk menjana dan mencetak sijil keahlian rasmi.
+                </p>
+                <div class="mt-4 max-w-xl">
+                  <label for="pilihAhliSijil" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                    Pilih Nama / No. Keahlian Ahli
+                  </label>
+                  <select
+                    id="pilihAhliSijil"
+                    class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+                  ></select>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                id="butangCetakSijil"
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#3d0711] px-6 py-3 text-sm font-bold text-white hover:bg-[#540b18] transition shadow-md self-start md:self-end"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Cetak Sijil TKK</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pratonton Sijil Rasmi TKK -->
+          <div id="pratontonSijilTkk" class="rounded-3xl bg-white p-4 sm:p-8 shadow-md border border-slate-200"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 4: TETAPAN                                        -->
+        <!-- ========================================================= -->
+        <section id="halaman-tetapan" class="halaman-kandungan hidden space-y-6">
+          <!-- Tetapan Maklumat Masjid & Jawatan Kuasa -->
+          <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Tetapan Organisasi &amp; Cetakan Rasmi</h2>
+            <p class="mt-1 text-xs sm:text-sm text-slate-500">
+              Maklumat ini dipaparkan pada kepala surat sistem, laporan cetakan dan Sijil TKK.
+            </p>
+
+            <form id="borangTetapanOrganisasi" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="tetapanNamaMasjid" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Nama Masjid / Kariah
+                </label>
+                <input
+                  type="text"
+                  id="tetapanNamaMasjid"
+                  class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="tetapanNamaTabung" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Nama Tabung
+                </label>
+                <input
+                  type="text"
+                  id="tetapanNamaTabung"
+                  class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="tetapanPengerusi" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Nama Pengerusi TKK
+                </label>
+                <input
+                  type="text"
+                  id="tetapanPengerusi"
+                  class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="tetapanSetiausaha" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Nama Setiausaha TKK
+                </label>
+                <input
+                  type="text"
+                  id="tetapanSetiausaha"
+                  class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
+                />
+              </div>
+
+              <div class="sm:col-span-2 flex justify-end pt-2">
+                <button
+                  type="submit"
+                  class="rounded-full bg-[#3d0711] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#540b18] transition shadow-sm"
+                >
+                  Simpan Tetapan Organisasi
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tetapan Sambungan Firebase Firestore -->
+          <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Sambungan Pangkalan Data Firebase</h3>
+            <p class="mt-1 text-xs sm:text-sm text-slate-500">
+              Masukkan konfigurasi projek Firebase anda jika ingin menyelaraskan data ke Cloud Firestore secara masa nyata.
+            </p>
+
+            <form id="borangTetapanFirebase" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="fbApiKey" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">API Key</label>
+                <input type="text" id="fbApiKey" placeholder="AIzaSy..." class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="fbAuthDomain" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Auth Domain</label>
+                <input type="text" id="fbAuthDomain" placeholder="projek-anda.firebaseapp.com" class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="fbProjectId" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Project ID</label>
+                <input type="text" id="fbProjectId" placeholder="projek-anda" class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="fbAppId" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">App ID</label>
+                <input type="text" id="fbAppId" placeholder="1:123456:web:abcdef" class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
+              </div>
+
+              <div class="sm:col-span-2 flex flex-wrap justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  id="butangSetSemulaFirebase"
+                  class="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+                >
+                  Guna Mod Tempatan
+                </button>
+                <button
+                  type="submit"
+                  class="rounded-full bg-[#3d0711] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#540b18] transition shadow-sm"
+                >
+                  Simpan Konfigurasi Firebase
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Pengurusan Sandaran Data -->
+          <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Sandaran &amp; Eksport Data</h3>
+            <p class="mt-1 text-xs sm:text-sm text-slate-500">
+              Muat turun salinan rekod keahlian dalam format CSV (Excel) atau JSON untuk tujuan simpanan selamat.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button
+                type="button"
+                id="butangEksportCsv"
+                class="rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 transition"
+              >
+                Eksport CSV (Excel)
+              </button>
+              <button
+                type="button"
+                id="butangEksportJson"
+                class="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+              >
+                Eksport Sandaran JSON
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      doc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // Kunci simpanan localStorage
+    const KUNCI_DATA_TEMPATAN = "tkk_masjid_al_idrisi_records_v2";
+    const KUNCI_TETAPAN_ORG = "tkk_masjid_al_idrisi_org_v2";
+    const KUNCI_TETAPAN_FB = "tkk_masjid_al_idrisi_fb_v2";
+    const KUNCI_SESI_DEMO = "tkk_masjid_al_idrisi_demo_session_v2";
+
+    // Tetapan Lalai Organisasi
+    const tetapanDefaultOrg = {
+      namaMasjid: "Masjid Al - Idrisi Mukim Banggol Setol",
+      namaTabung: "Tabung Khairat Kematian",
+      pengerusi: "Tuan Haji Mohd Rosli bin Abdul Rahman",
+      setiausaha: "Encik Ahmad Fauzi bin Sulaiman"
+    };
+
+    // Keadaan Global Aplikasi
+    let semuaDataAhli = [];
+    let modSemasa = "utama";
+    let subpaparanRekod = "semua";
+    let kampungDipilihDropdown = "SEMUA";
+    let modCarta = "ahli";
+    let gunaFirebase = false;
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    let unsubscribeSnapshot = null;
+    let idRekodUntukPadam = null;
+
+    // =========================================================================
+    // FUNGSI UTILITI & PENYELARASAN DATA
+    // =========================================================================
+    function escapeHtml(teks = "") {
+      return String(teks)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatTarikhPaparan(tarikhIso) {
+      if (!tarikhIso) return "-";
+      const bahagian = String(tarikhIso).split("-");
+      if (bahagian.length === 3) {
+        return `${bahagian[2]}/${bahagian[1]}/${bahagian[0]}`;
+      }
+      return tarikhIso;
+    }
+
+    function selarasRekodKematian(rekod) {
+      const salinan = { ...rekod };
+      const tarikhMeninggal = (salinan.tarikhMeninggal || "").trim();
+      let catatan = (salinan.catatan || "Aktif").trim();
+
+      if (!tarikhMeninggal) {
+        salinan.tarikhMeninggal = "";
+        if (catatan.toLowerCase().includes("meninggal")) {
+          catatan = "Aktif";
+        }
+      } else {
+        catatan = "Meninggal Dunia";
+      }
+
+      salinan.catatan = catatan || "Aktif";
+      return salinan;
+    }
+
+    function adalahRekodMeninggal(rekod) {
+      return Boolean((rekod.tarikhMeninggal || "").trim());
+    }
+
+    function paparMesejGlobal(teks, jenis = "berjaya") {
+      const el = document.getElementById("mesejGlobal");
+      if (!el) return;
+      el.className =
+        jenis === "ralat"
+          ? "mt-4 rounded-full bg-red-50 border border-red-200 px-5 py-2.5 text-sm font-medium text-red-800 shadow-xs"
+          : "mt-4 rounded-full bg-emerald-50 border border-emerald-200 px-5 py-2.5 text-sm font-medium text-emerald-800 shadow-xs";
+      el.textContent = teks;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 4500);
+    }
+
+    function dapatkanTetapanOrganisasi() {
+      try {
+        const simpanan = JSON.parse(localStorage.getItem(KUNCI_TETAPAN_ORG) || "null");
+        return { ...tetapanDefaultOrg, ...(simpanan || {}) };
+      } catch {
+        return { ...tetapanDefaultOrg };
+      }
+    }
+
+    function paparTetapanOrganisasiPadaUi() {
+      const org = dapatkanTetapanOrganisasi();
+      const bannerNama = document.getElementById("bannerNamaMasjid");
+      const sidebarNama = document.getElementById("sidebarNamaMasjid");
+      const sidebarSub = document.getElementById("sidebarSubtajuk");
+      if (bannerNama) bannerNama.textContent = org.namaMasjid;
+      if (sidebarNama) sidebarNama.textContent = org.namaMasjid.toUpperCase();
+      if (sidebarSub) sidebarSub.textContent = org.namaTabung;
+
+      const inpMasjid = document.getElementById("tetapanNamaMasjid");
+      const inpTabung = document.getElementById("tetapanNamaTabung");
+      const inpPengerusi = document.getElementById("tetapanPengerusi");
+      const inpSetiausaha = document.getElementById("tetapanSetiausaha");
+      if (inpMasjid) inpMasjid.value = org.namaMasjid;
+      if (inpTabung) inpTabung.value = org.namaTabung;
+      if (inpPengerusi) inpPengerusi.value = org.pengerusi;
+      if (inpSetiausaha) inpSetiausaha.value = org.setiausaha;
+    }
+
+    function setTarikhSemasaHeader() {
+      const el = document.getElementById("paparanTarikhSemasa");
+      if (!el) return;
+      const hariList = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+      const bulanList = [
+        "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+        "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+      ];
+      const kini = new Date();
+      el.textContent = `${hariList[kini.getDay()]}, ${kini.getDate()} ${bulanList[kini.getMonth()]} ${kini.getFullYear()}`;
+    }
+
+    // =========================================================================
+    // PENGURUSAN DATA (TEMPATAN & FIREBASE FIRESTORE)
+    // =========================================================================
+    function muatDataTempatan() {
+      try {
+        const mentah = localStorage.getItem(KUNCI_DATA_TEMPATAN);
+        if (!mentah) {
+          localStorage.setItem(KUNCI_DATA_TEMPATAN, "[]");
+          return [];
+        }
+        const senarai = JSON.parse(mentah);
+        if (!Array.isArray(senarai)) return [];
+        const selaras = senarai
+          .filter((rekod) => !/^demo-\d+$/.test(String(rekod?.id || "")))
+          .map(selarasRekodKematian);
+        localStorage.setItem(KUNCI_DATA_TEMPATAN, JSON.stringify(selaras));
+        return selaras;
+      } catch {
+        return [];
+      }
+    }
+
+    function simpanDataTempatan(senarai) {
+      const selaras = senarai.map(selarasRekodKematian);
+      localStorage.setItem(KUNCI_DATA_TEMPATAN, JSON.stringify(selaras));
+      semuaDataAhli = selaras;
+      segarSemuaPaparan();
+    }
+
+    async function simpanRekodAhli(idSediaAda, payload) {
+      const rekodBersih = selarasRekodKematian(payload);
+      if (gunaFirebase && firebaseDb) {
+        if (idSediaAda) {
+          await updateDoc(doc(firebaseDb, "ahli_khairat", idSediaAda), {
+            ...rekodBersih,
+            tarikhKemaskini: serverTimestamp()
+          });
+        } else {
+          await addDoc(collection(firebaseDb, "ahli_khairat"), {
+            ...rekodBersih,
+            tarikhKemaskini: serverTimestamp()
+          });
+        }
+        return;
+      }
+
+      const senarai = [...semuaDataAhli];
+      if (idSediaAda) {
+        const idx = senarai.findIndex((item) => item.id === idSediaAda);
+        if (idx !== -1) {
+          senarai[idx] = { ...senarai[idx], ...rekodBersih };
+        }
+      } else {
+        senarai.push({
+          id: "lokal-" + Date.now(),
+          ...rekodBersih
+        });
+      }
+      simpanDataTempatan(senarai);
+    }
+
+    async function padamRekodAhli(id) {
+      if (gunaFirebase && firebaseDb) {
+        await deleteDoc(doc(firebaseDb, "ahli_khairat", id));
+        return;
+      }
+      const senaraiBaharu = semuaDataAhli.filter((item) => item.id !== id);
+      simpanDataTempatan(senaraiBaharu);
+    }
+
+    // =========================================================================
+    // STATISTIK, NOTIFIKASI, CARTA & JADUAL
+    // =========================================================================
+    function kemasKiniStatistikDanNotifikasi() {
+      const jumlah = semuaDataAhli.length;
+      const rekodMati = semuaDataAhli.filter(adalahRekodMeninggal);
+      const aktif = semuaDataAhli.filter(
+        (a) => !adalahRekodMeninggal(a) && (a.catatan || "").toLowerCase() === "aktif"
+      ).length;
+      const tahunSemasa = String(new Date().getFullYear());
+      const matiTahunIni = rekodMati.filter((a) => (a.tarikhMeninggal || "").startsWith(tahunSemasa)).length;
+
+      const kiraKampung = {};
+      semuaDataAhli.forEach((a) => {
+        const kg = (a.kampung || "Tidak Dinyatakan").trim();
+        kiraKampung[kg] = (kiraKampung[kg] || 0) + 1;
+      });
+      const susunKg = Object.entries(kiraKampung).sort((a, b) => b[1] - a[1]);
+
+      document.getElementById("statJumlahAhli").textContent = jumlah;
+      document.getElementById("statPecahanAktif").textContent = `${aktif} Aktif`;
+      document.getElementById("statJumlahKematian").textContent = rekodMati.length;
+      document.getElementById("statKematianTahunIni").textContent = `${matiTahunIni} Tahun Ini`;
+      document.getElementById("statKampungTertinggi").textContent =
+        susunKg.length > 0 ? `${susunKg[0][0]} (${susunKg[0][1]})` : "-";
+
+      // Lencana & panel loceng notifikasi
+      document.getElementById("lencanaNotifikasi").textContent = rekodMati.length;
+      const senaraiNotif = document.getElementById("senaraiNotifikasi");
+      if (rekodMati.length === 0) {
+        senaraiNotif.innerHTML = `<p class="text-slate-500 py-2">Tiada rekod kematian direkodkan buat masa ini.</p>`;
+      } else {
+        senaraiNotif.innerHTML = rekodMati
+          .map(
+            (r) => `
+            <div class="rounded-2xl bg-rose-50/70 p-2.5 border border-rose-100">
+              <p class="font-bold text-[#3d0711]">${escapeHtml(r.nama)}</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">Kg. ${escapeHtml(r.kampung || "-")} • Tarikh: ${formatTarikhPaparan(r.tarikhMeninggal)}</p>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    function kemasKiniPenapisDanCadangan() {
+      const selKampung = document.getElementById("tapisKampung");
+      const datalistKg = document.getElementById("senaraiCadanganKampung");
+      const nilaiSemasa = selKampung ? selKampung.value : "SEMUA";
+
+      const setKampung = new Set();
+      const setPengutip = new Set();
+      semuaDataAhli.forEach((a) => {
+        if (a.kampung && a.kampung.trim()) setKampung.add(a.kampung.trim());
+        if (a.kawasanPengutip && a.kawasanPengutip.trim()) setPengutip.add(a.kawasanPengutip.trim());
+      });
+
+      const senaraiKg = Array.from(setKampung).sort((a, b) => a.localeCompare(b));
+      const senaraiPengutip = Array.from(setPengutip).sort((a, b) => a.localeCompare(b));
+
+      if (datalistKg) {
+        datalistKg.innerHTML = senaraiKg.map((kg) => `<option value="${escapeHtml(kg)}"></option>`).join("");
+      }
+
+      if (selKampung) {
+        let optHtml = `<option value="SEMUA">Semua Kampung / Pengutip</option>`;
+        if (senaraiKg.length > 0) {
+          optHtml += `<optgroup label="Kampung">` +
+            senaraiKg.map((kg) => `<option value="KG:${escapeHtml(kg)}">Kg. ${escapeHtml(kg)}</option>`).join("") +
+            `</optgroup>`;
+        }
+        if (senaraiPengutip.length > 0) {
+          optHtml += `<optgroup label="Kawasan Pengutip">` +
+            senaraiPengutip.map((p) => `<option value="PG:${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("") +
+            `</optgroup>`;
+        }
+        selKampung.innerHTML = optHtml;
+        if ([...selKampung.options].some((o) => o.value === nilaiSemasa)) {
+          selKampung.value = nilaiSemasa;
+        }
+      }
+    }
+
+    function lukisCartaKampung() {
+      const bekas = document.getElementById("bekasCartaKampung");
+      if (!bekas) return;
+
+      const sumber = modCarta === "kematian" ? semuaDataAhli.filter(adalahRekodMeninggal) : semuaDataAhli;
+      const kiraan = {};
+      sumber.forEach((a) => {
+        const kg = (a.kampung || "Lain-lain").trim();
+        kiraan[kg] = (kiraan[kg] || 0) + 1;
+      });
+
+      const data = Object.entries(kiraan).sort((a, b) => b[1] - a[1]);
+      if (data.length === 0) {
+        bekas.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">Tiada data untuk dipaparkan dalam carta.</div>`;
+        return;
+      }
+
+      const maks = Math.max(...data.map((d) => d[1]), 1);
+      const lebarBar = 44;
+      const jarakBar = 28;
+      const lebarSvg = Math.max(640, data.length * (lebarBar + jarakBar) + 80);
+      const tinggiCarta = 210;
+
+      const barsSvg = data
+        .map(([kg, nilai], idx) => {
+          const x = 48 + idx * (lebarBar + jarakBar);
+          const tinggiBar = Math.max(12, Math.round((nilai / maks) * (tinggiCarta - 30)));
+          const y = tinggiCarta - tinggiBar;
+          const labelPendek = kg.length > 11 ? kg.slice(0, 10) + "…" : kg;
+          return `
+            <g>
+              <rect x="${x}" y="${y}" width="${lebarBar}" height="${tinggiBar}" rx="10" fill="#3d0711" />
+              <text x="${x + lebarBar / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#3d0711">${nilai}</text>
+              <text x="${x + lebarBar / 2}" y="${tinggiCarta + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${escapeHtml(labelPendek)}</text>
+            </g>
+          `;
+        })
+        .join("");
+
+      bekas.innerHTML = `
+        <svg viewBox="0 0 ${lebarSvg} ${tinggiCarta + 36}" class="w-full min-w-[600px] h-64">
+          <line x1="32" y1="${tinggiCarta}" x2="${lebarSvg - 16}" y2="${tinggiCarta}" stroke="#cbd5e1" stroke-width="1.5" />
+          ${barsSvg}
+        </svg>
+      `;
+    }
+
+    function lencanaCatatanHtml(rekod) {
+      const cat = (rekod.catatan || "Aktif").trim();
+      const rendah = cat.toLowerCase();
+      if (adalahRekodMeninggal(rekod) || rendah.includes("meninggal")) {
+        return `<span class="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-[#3d0711]">Meninggal Dunia</span>`;
+      }
+      if (rendah === "aktif") {
+        return `<span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Aktif</span>`;
+      }
+      if (rendah.includes("tunggak")) {
+        return `<span class="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">${escapeHtml(cat)}</span>`;
+      }
+      return `<span class="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">${escapeHtml(cat)}</span>`;
+    }
+
+    function renderJadualRekod() {
+      const tbody = document.getElementById("senaraiAhli");
+      if (!tbody) return;
+
+      const kata = (document.getElementById("kotakCarian")?.value || "").trim().toLowerCase();
+      const tapisKg = document.getElementById("tapisKampung")?.value || "SEMUA";
+      const tapisCat = document.getElementById("tapisCatatan")?.value || "SEMUA";
+
+      const hasil = semuaDataAhli.filter((a) => {
+        if (subpaparanRekod === "kematian" && !adalahRekodMeninggal(a)) return false;
+
+        if (tapisKg.startsWith("KG:")) {
+          if ((a.kampung || "").trim() !== tapisKg.slice(3)) return false;
+        } else if (tapisKg.startsWith("PG:")) {
+          if ((a.kawasanPengutip || "").trim() !== tapisKg.slice(3)) return false;
+        }
+
+        if (tapisCat !== "SEMUA") {
+          if (tapisCat === "MENINGGAL") {
+            if (!adalahRekodMeninggal(a)) return false;
+          } else if ((a.catatan || "").trim().toLowerCase() !== tapisCat.toLowerCase()) {
+            return false;
+          }
+        }
+
+        if (kata) {
+          const gabungan = [
+            a.nama, a.noKp, a.kampung, a.alamatRumah, a.kawasanPengutip, a.noKeahlian, a.catatan
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!gabungan.includes(kata)) return false;
+        }
+
+        return true;
+      });
+
+      if (hasil.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 px-4 text-center text-slate-500">Tiada rekod ditemui mengikut kriteria carian semasa.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = hasil
+        .map(
+          (a, idx) => `
+          <tr class="hover:bg-rose-50/40 transition">
+            <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(a.nama)}</td>
+            <td class="py-3 px-4 whitespace-nowrap font-mono text-xs">${escapeHtml(a.noKp)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(a.kampung)}</td>
+            <td class="py-3 px-4 min-w-[200px]">${escapeHtml(a.alamatRumah)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(a.kawasanPengutip)}</td>
+            <td class="py-3 px-4 font-bold text-[#3d0711] whitespace-nowrap">${escapeHtml(a.noKeahlian)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${formatTarikhPaparan(a.tarikhKeahlian)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${lencanaCatatanHtml(a)}</td>
+            <td class="py-3 px-4 whitespace-nowrap font-medium ${adalahRekodMeninggal(a) ? "text-[#3d0711] font-bold" : "text-slate-400"}">
+              ${formatTarikhPaparan(a.tarikhMeninggal)}
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-tindakan="edit"
+                  data-id="${escapeHtml(a.id)}"
+                  class="rounded-full bg-amber-500 px-3.5 py-1 text-xs font-bold text-white hover:bg-amber-600 transition"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  data-tindakan="padam"
+                  data-id="${escapeHtml(a.id)}"
+                  class="rounded-full bg-red-700 px-3.5 py-1 text-xs font-bold text-white hover:bg-red-800 transition"
+                >
+                  Padam
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function segarSemuaPaparan() {
+      kemasKiniStatistikDanNotifikasi();
+      kemasKiniPenapisDanCadangan();
+      kemasKiniDropdownKategoriKampung();
+      lukisCartaKampung();
+      renderJadualRekod();
+      renderKategoriKampung();
+      kemasKiniSenaraiSijil();
+    }
+
+    function renderKategoriKampung() {
+      const bekas = document.getElementById("bekasKategoriKampung");
+      if (!bekas) return;
+      const kumpulan = {};
+
+      semuaDataAhli.forEach((a) => {
+        const kg = (a.kampung || "Tidak Dinyatakan").trim();
+        if (!kumpulan[kg]) kumpulan[kg] = [];
+        kumpulan[kg].push(a);
+      });
+
+      let senaraiKg = Object.entries(kumpulan).sort((a, b) => a[0].localeCompare(b[0]));
+      if (kampungDipilihDropdown !== "SEMUA") {
+        senaraiKg = senaraiKg.filter(([kg]) => kg === kampungDipilihDropdown);
+      }
+
+      if (senaraiKg.length === 0) {
+        bekas.innerHTML = `<div class="rounded-3xl bg-white p-8 text-center text-slate-500 border border-slate-200">Tiada rekod kampung ditemui.</div>`;
+        return;
+      }
+
+      bekas.innerHTML = senaraiKg
+        .map(([kg, ahliKg]) => {
+          const bilMati = ahliKg.filter(adalahRekodMeninggal).length;
+          const bilHidup = ahliKg.length - bilMati;
+          const barisAhli = ahliKg
+            .map(
+              (a, i) => `
+              <tr class="border-t border-slate-100">
+                <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
+                <td class="py-2.5 px-3 font-bold text-[#3d0711]">${escapeHtml(a.noKeahlian)}</td>
+                <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(a.nama)}</td>
+                <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(a.noKp)}</td>
+                <td class="py-2.5 px-3">${escapeHtml(a.kawasanPengutip)}</td>
+                <td class="py-2.5 px-3">${lencanaCatatanHtml(a)}</td>
+              </tr>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-[#3d0711]">Kampung ${escapeHtml(kg)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Jumlah Ahli: <span class="font-bold text-slate-800">${ahliKg.length}</span> &bull;
+                    Aktif/Masih Hidup: <span class="font-bold text-emerald-700">${bilHidup}</span> &bull;
+                    Meninggal: <span class="font-bold text-rose-700">${bilMati}</span>
+                  </p>
+                </div>
+                <span class="rounded-full bg-[#3d0711] px-4 py-1.5 text-xs font-bold text-white">
+                  ${ahliKg.length} Ahli
+                </span>
+              </div>
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr class="text-slate-500 font-bold">
+                      <th class="py-2 px-3">Bil</th>
+                      <th class="py-2 px-3">No. Keahlian</th>
+                      <th class="py-2 px-3">Nama Penuh</th>
+                      <th class="py-2 px-3">No. K/P</th>
+                      <th class="py-2 px-3">Kawasan Pengutip</th>
+                      <th class="py-2 px-3">Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody>${barisAhli}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // KAWALAN DROPDOWN KATEGORI KAMPUNG, SUB-TAB, CARIAN & MODAL BORANG AHLI
+    // =========================================================================
+    const menuDropdownKategoriKampung = document.getElementById("menuDropdownKategoriKampung");
+    const menuDropdownCetak = document.getElementById("menuDropdownCetak");
+    const panelNotifikasi = document.getElementById("panelNotifikasi");
+
+    function kemasKiniDropdownKategoriKampung() {
+      if (!menuDropdownKategoriKampung) return;
+      const kiraan = {};
+      semuaDataAhli.forEach((a) => {
+        const kg = (a.kampung || "Tidak Dinyatakan").trim();
+        kiraan[kg] = (kiraan[kg] || 0) + 1;
+      });
+      const senaraiKg = Object.entries(kiraan).sort((a, b) => a[0].localeCompare(b[0]));
+
+      if (kampungDipilihDropdown !== "SEMUA" && !kiraan[kampungDipilihDropdown]) {
+        kampungDipilihDropdown = "SEMUA";
+      }
+
+      const labelBtn = document.getElementById("labelButangKategoriKampung");
+      if (labelBtn) {
+        labelBtn.textContent =
+          kampungDipilihDropdown === "SEMUA"
+            ? "Kategori Kampung"
+            : `Kategori Kampung: ${kampungDipilihDropdown}`;
+      }
+
+      const itemSemua = `
+        <button
+          type="button"
+          data-pilih-kampung="SEMUA"
+          class="flex w-full items-center justify-between rounded-full px-3.5 py-2 text-left text-xs font-bold transition ${
+            kampungDipilihDropdown === "SEMUA"
+              ? "bg-[#3d0711] text-white"
+              : "text-slate-700 hover:bg-rose-50 hover:text-[#3d0711]"
+          }"
+        >
+          <span>Semua Kampung</span>
+          <span class="rounded-full px-2 py-0.5 text-[11px] ${
+            kampungDipilihDropdown === "SEMUA" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+          }">${semuaDataAhli.length}</span>
+        </button>
+      `;
+
+      const itemKampung = senaraiKg
+        .map(([kg, bil]) => {
+          const aktif = kampungDipilihDropdown === kg;
+          return `
+            <button
+              type="button"
+              data-pilih-kampung="${escapeHtml(kg)}"
+              class="mt-1 flex w-full items-center justify-between rounded-full px-3.5 py-2 text-left text-xs font-semibold transition ${
+                aktif
+                  ? "bg-[#3d0711] text-white"
+                  : "text-slate-700 hover:bg-rose-50 hover:text-[#3d0711]"
+              }"
+            >
+              <span class="truncate pr-2">Kampung ${escapeHtml(kg)}</span>
+              <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                aktif ? "bg-white/20 text-white" : "bg-rose-50 text-[#3d0711]"
+              }">${bil}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      menuDropdownKategoriKampung.innerHTML = itemSemua + itemKampung;
+    }
+
+    function tukarSubpaparanRekod(modSub) {
+      subpaparanRekod = modSub;
+      const bekasJadual = document.getElementById("bekasJadualRekod");
+      const bekasKampung = document.getElementById("bekasKategoriKampung");
+      const barCarian = document.getElementById("barCarianRekod");
+
+      if (modSub === "kampung") {
+        bekasJadual.classList.add("hidden");
+        barCarian.classList.add("hidden");
+        bekasKampung.classList.remove("hidden");
+        renderKategoriKampung();
+      } else {
+        bekasKampung.classList.add("hidden");
+        bekasJadual.classList.remove("hidden");
+        barCarian.classList.remove("hidden");
+        renderJadualRekod();
+      }
+
+      document.querySelectorAll(".subtab-rekod").forEach((btn) => {
+        const aktif = btn.dataset.subpaparan === modSub;
+        const asasFlex = btn.id === "butangDropdownKategoriKampung" ? "inline-flex items-center gap-2 " : "";
+        btn.className = aktif
+          ? `subtab-rekod ${asasFlex}rounded-full bg-[#3d0711] px-4 py-2 text-xs sm:text-sm font-bold text-white transition shadow-xs`
+          : `subtab-rekod ${asasFlex}rounded-full border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#3d0711] transition`;
+      });
+    }
+
+    // Sub-tab: Semua Rekod & Senarai Kematian
+    document.querySelectorAll(".subtab-rekod[data-subpaparan='semua'], .subtab-rekod[data-subpaparan='kematian']").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        menuDropdownKategoriKampung.classList.add("hidden");
+        tukarSubpaparanRekod(btn.dataset.subpaparan);
+      });
+    });
+
+    // Dropdown Kategori Kampung
+    document.getElementById("butangDropdownKategoriKampung").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDropdownCetak.classList.add("hidden");
+      panelNotifikasi.classList.add("hidden");
+      menuDropdownKategoriKampung.classList.toggle("hidden");
+      if (subpaparanRekod !== "kampung") {
+        tukarSubpaparanRekod("kampung");
+      }
+    });
+
+    menuDropdownKategoriKampung.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-pilih-kampung]");
+      if (!btn) return;
+      kampungDipilihDropdown = btn.dataset.pilihKampung;
+      menuDropdownKategoriKampung.classList.add("hidden");
+      kemasKiniDropdownKategoriKampung();
+      tukarSubpaparanRekod("kampung");
+    });
+
+    // Dropdown Cetak
+    document.getElementById("butangDropdownCetak").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDropdownKategoriKampung.classList.add("hidden");
+      panelNotifikasi.classList.add("hidden");
+      menuDropdownCetak.classList.toggle("hidden");
+    });
+
+    // Loceng Notifikasi
+    document.getElementById("butangLoceng").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDropdownKategoriKampung.classList.add("hidden");
+      menuDropdownCetak.classList.add("hidden");
+      panelNotifikasi.classList.toggle("hidden");
+    });
+
+    // Tutup semua dropdown/popover apabila klik di luar
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#bekasDropdownKategoriKampung")) {
+        menuDropdownKategoriKampung.classList.add("hidden");
+      }
+      if (!e.target.closest("#bekasDropdownCetak")) {
+        menuDropdownCetak.classList.add("hidden");
+      }
+      if (!e.target.closest("#butangLoceng") && !e.target.closest("#panelNotifikasi")) {
+        panelNotifikasi.classList.add("hidden");
+      }
+    });
+
+    // Carian & Tapisan Masa Nyata
+    document.getElementById("kotakCarian").addEventListener("input", renderJadualRekod);
+    document.getElementById("tapisKampung").addEventListener("change", renderJadualRekod);
+    document.getElementById("tapisCatatan").addEventListener("change", renderJadualRekod);
+
+    // Carta Bar Togol (Semua Ahli vs Rekod Kematian)
+    document.getElementById("butangCartaAhli").addEventListener("click", () => {
+      modCarta = "ahli";
+      document.getElementById("butangCartaAhli").className =
+        "rounded-full bg-[#3d0711] px-3.5 py-1 text-xs font-bold text-white transition";
+      document.getElementById("butangCartaKematian").className =
+        "rounded-full px-3.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      lukisCartaKampung();
+    });
+
+    document.getElementById("butangCartaKematian").addEventListener("click", () => {
+      modCarta = "kematian";
+      document.getElementById("butangCartaKematian").className =
+        "rounded-full bg-[#3d0711] px-3.5 py-1 text-xs font-bold text-white transition";
+      document.getElementById("butangCartaAhli").className =
+        "rounded-full px-3.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      lukisCartaKampung();
+    });
+
+    // =========================================================================
+    // MODAL DAFTAR / EDIT AHLI & PENYELARASAN TARIKH KEMATIAN <-> CATATAN
+    // =========================================================================
+    const modalBorangAhli = document.getElementById("modalBorangAhli");
+    const borangAhli = document.getElementById("borangAhli");
+    const inputTarikhMeninggal = document.getElementById("tarikhMeninggal");
+    const inputCatatan = document.getElementById("catatan");
+    const bekasCatatanManual = document.getElementById("bekasCatatanManual");
+    const inputCatatanManual = document.getElementById("catatanManual");
+    const petunjukStatusKematian = document.getElementById("petunjukStatusKematian");
+    const pilihanCatatanStandard = ["Aktif", "Tidak Aktif"];
+
+    function kemasKiniPaparanCatatanManual() {
+      const adalahLain = inputCatatan.value === "LAIN_LAIN";
+      bekasCatatanManual.classList.toggle("hidden", !adalahLain);
+      inputCatatanManual.required = adalahLain;
+      if (adalahLain) {
+        inputCatatan.classList.remove("bg-white", "border-slate-300", "text-slate-900");
+        inputCatatan.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+        inputCatatanManual.focus();
+      } else {
+        inputCatatan.classList.remove("bg-rose-50", "border-rose-300", "text-rose-950");
+        inputCatatan.classList.add("bg-white", "border-slate-300", "text-slate-900");
+      }
+    }
+
+    function tetapkanNilaiCatatanBorang(nilaiCatatan) {
+      const bersih = (nilaiCatatan || "Aktif").trim();
+      const padanan = pilihanCatatanStandard.find((p) => p.toLowerCase() === bersih.toLowerCase());
+      if (padanan) {
+        inputCatatan.value = padanan;
+        inputCatatanManual.value = "";
+      } else {
+        inputCatatan.value = "LAIN_LAIN";
+        inputCatatanManual.value = bersih;
+      }
+      kemasKiniPaparanCatatanManual();
+    }
+
+    function dapatkanNilaiCatatanBorang() {
+      if (inputCatatan.value === "LAIN_LAIN") {
+        return inputCatatanManual.value.trim() || "Lain-lain";
+      }
+      return inputCatatan.value.trim() || "Aktif";
+    }
+
+    inputCatatan.addEventListener("change", kemasKiniPaparanCatatanManual);
+
+    function selarasInputTarikhDanCatatan() {
+      const tarikh = (inputTarikhMeninggal.value || "").trim();
+      const catatanSemasa = dapatkanNilaiCatatanBorang();
+
+      if (!tarikh) {
+        if (catatanSemasa.toLowerCase().includes("meninggal")) {
+          tetapkanNilaiCatatanBorang("Aktif");
+          petunjukStatusKematian.className = "mt-1.5 text-xs font-semibold text-emerald-700 min-h-[16px]";
+          petunjukStatusKematian.textContent = "Tarikh meninggal dikosongkan — Catatan ditukar automatik kepada Aktif.";
+        } else {
+          petunjukStatusKematian.textContent = "";
+        }
+      } else {
+        tetapkanNilaiCatatanBorang("Meninggal Dunia");
+        petunjukStatusKematian.className = "mt-1.5 text-xs font-semibold text-[#3d0711] min-h-[16px]";
+        petunjukStatusKematian.textContent = "Tarikh meninggal diisi — Catatan diselaraskan automatik kepada Meninggal Dunia.";
+      }
+    }
+
+    inputTarikhMeninggal.addEventListener("input", selarasInputTarikhDanCatatan);
+    inputTarikhMeninggal.addEventListener("change", selarasInputTarikhDanCatatan);
+
+    document.getElementById("butangKosongkanTarikhMeninggal").addEventListener("click", () => {
+      inputTarikhMeninggal.value = "";
+      selarasInputTarikhDanCatatan();
+    });
+
+    function bukaModalAhli(ahli = null) {
+      document.getElementById("mesejBorangModal").textContent = "";
+      petunjukStatusKematian.textContent = "";
+
+      if (ahli) {
+        document.getElementById("tajukModalAhli").textContent = "Kemaskini Rekod Ahli";
+        document.getElementById("ahliId").value = ahli.id;
+        document.getElementById("nama").value = ahli.nama || "";
+        document.getElementById("noKp").value = ahli.noKp || "";
+        document.getElementById("kampung").value = ahli.kampung || "";
+        document.getElementById("alamatRumah").value = ahli.alamatRumah || "";
+        document.getElementById("kawasanPengutip").value = ahli.kawasanPengutip || "";
+        document.getElementById("noKeahlian").value = ahli.noKeahlian || "";
+        document.getElementById("tarikhKeahlian").value = ahli.tarikhKeahlian || "";
+        tetapkanNilaiCatatanBorang(ahli.catatan || "Aktif");
+        document.getElementById("tarikhMeninggal").value = ahli.tarikhMeninggal || "";
+      } else {
+        document.getElementById("tajukModalAhli").textContent = "Daftar Ahli Baharu";
+        borangAhli.reset();
+        document.getElementById("ahliId").value = "";
+        tetapkanNilaiCatatanBorang("Aktif");
+        document.getElementById("tarikhKeahlian").value = new Date().toISOString().slice(0, 10);
+        const bilSeterusnya = String(semuaDataAhli.length + 1).padStart(3, "0");
+        document.getElementById("noKeahlian").value = `TKK-${bilSeterusnya}`;
+      }
+
+      modalBorangAhli.classList.remove("hidden");
+      modalBorangAhli.classList.add("flex");
+    }
+
+    function tutupModalAhli() {
+      modalBorangAhli.classList.add("hidden");
+      modalBorangAhli.classList.remove("flex");
+    }
+
+    document.getElementById("butangDaftarUtama").addEventListener("click", () => bukaModalAhli(null));
+    document.getElementById("butangDaftarSenarai").addEventListener("click", () => bukaModalAhli(null));
+    document.getElementById("butangTutupModalAhli").addEventListener("click", tutupModalAhli);
+    document.getElementById("butangBatalModalAhli").addEventListener("click", tutupModalAhli);
+
+    borangAhli.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const idSedia = document.getElementById("ahliId").value.trim();
+      const payload = {
+        nama: document.getElementById("nama").value.trim(),
+        noKp: document.getElementById("noKp").value.trim(),
+        kampung: document.getElementById("kampung").value.trim(),
+        alamatRumah: document.getElementById("alamatRumah").value.trim(),
+        kawasanPengutip: document.getElementById("kawasanPengutip").value.trim(),
+        noKeahlian: document.getElementById("noKeahlian").value.trim(),
+        tarikhKeahlian: document.getElementById("tarikhKeahlian").value,
+        catatan: dapatkanNilaiCatatanBorang(),
+        tarikhMeninggal: document.getElementById("tarikhMeninggal").value
+      };
+
+      try {
+        await simpanRekodAhli(idSedia, payload);
+        tutupModalAhli();
+        paparMesejGlobal(idSedia ? "Rekod ahli berjaya dikemas kini." : "Ahli baharu berjaya didaftarkan.");
+      } catch (err) {
+        const msgEl = document.getElementById("mesejBorangModal");
+        msgEl.className = "min-h-[20px] text-sm font-semibold text-red-700";
+        msgEl.textContent = "Ralat menyimpan rekod: " + err.message;
+      }
+    });
+
+    // Tindakan Edit & Padam pada Jadual Senarai Rekod
+    const modalPadam = document.getElementById("modalPadam");
+
+    document.getElementById("senaraiAhli").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tindakan]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const tindakan = btn.dataset.tindakan;
+      const ahli = semuaDataAhli.find((a) => a.id === id);
+      if (!ahli) return;
+
+      if (tindakan === "edit") {
+        bukaModalAhli(ahli);
+      } else if (tindakan === "padam") {
+        idRekodUntukPadam = id;
+        document.getElementById("teksModalPadam").textContent =
+          `Adakah anda pasti mahu memadam rekod "${ahli.nama}" (${ahli.noKeahlian})? Tindakan ini tidak boleh diundurkan.`;
+        modalPadam.classList.remove("hidden");
+        modalPadam.classList.add("flex");
+      }
+    });
+
+    document.getElementById("butangBatalPadam").addEventListener("click", () => {
+      idRekodUntukPadam = null;
+      modalPadam.classList.add("hidden");
+      modalPadam.classList.remove("flex");
+    });
+
+    document.getElementById("butangSahkanPadam").addEventListener("click", async () => {
+      if (!idRekodUntukPadam) return;
+      try {
+        await padamRekodAhli(idRekodUntukPadam);
+        paparMesejGlobal("Rekod ahli telah dipadam.");
+      } catch (err) {
+        paparMesejGlobal("Gagal memadam rekod: " + err.message, "ralat");
+      } finally {
+        idRekodUntukPadam = null;
+        modalPadam.classList.add("hidden");
+        modalPadam.classList.remove("flex");
+      }
+    });
+
+    function cetakDokumenRasmi(htmlKandungan) {
+      const bekasCetak = document.getElementById("kawasanCetakanRasmi");
+      if (!bekasCetak) return;
+      bekasCetak.innerHTML = htmlKandungan;
+      bekasCetak.classList.remove("hidden");
+      window.print();
+      setTimeout(() => {
+        bekasCetak.classList.add("hidden");
+      }, 300);
+    }
+
+    document.getElementById("menuDropdownCetak").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-cetak]");
+      if (!btn) return;
+      const jenis = btn.dataset.cetak;
+      menuDropdownCetak.classList.add("hidden");
+
+      const org = dapatkanTetapanOrganisasi();
+      let tajukLaporan = "SENARAI PENUH REKOD AHLI TABUNG KHAIRAT KEMATIAN";
+      let dataCetak = [...semuaDataAhli];
+
+      if (jenis === "senarai-kematian") {
+        tajukLaporan = "SENARAI REKOD KEMATIAN AHLI";
+        dataCetak = semuaDataAhli.filter(adalahRekodMeninggal);
+      } else if (jenis === "kategori-kampung") {
+        if (kampungDipilihDropdown !== "SEMUA") {
+          tajukLaporan = `SENARAI AHLI — KATEGORI KAMPUNG: KAMPUNG ${kampungDipilihDropdown.toUpperCase()}`;
+          dataCetak = semuaDataAhli.filter((a) => (a.kampung || "Tidak Dinyatakan").trim() === kampungDipilihDropdown);
+        } else {
+          tajukLaporan = "SENARAI AHLI MENGIKUT KATEGORI KAMPUNG (SEMUA KAMPUNG)";
+          dataCetak = [...semuaDataAhli].sort((a, b) => (a.kampung || "").localeCompare(b.kampung || ""));
+        }
+      }
+
+      const barisJadual = dataCetak
+        .map(
+          (a, i) => `
+          <tr>
+            <td style="border:1px solid #94a3b8;padding:6px;text-align:center;">${i + 1}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(a.nama)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(a.noKp)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(a.kampung)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(a.alamatRumah)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(a.kawasanPengutip)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;font-weight:bold;">${escapeHtml(a.noKeahlian)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${formatTarikhPaparan(a.tarikhKeahlian)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${escapeHtml(a.catatan)}</td>
+            <td style="border:1px solid #94a3b8;padding:6px;">${formatTarikhPaparan(a.tarikhMeninggal)}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const htmlLaporan = `
+        <div style="font-family:Arial,sans-serif;color:#0f172a;">
+          <div style="text-align:center;border-bottom:3px solid #3d0711;padding-bottom:10px;margin-bottom:14px;">
+            <h1 style="margin:0;font-size:18px;color:#3d0711;text-transform:uppercase;">${escapeHtml(org.namaMasjid)}</h1>
+            <p style="margin:3px 0;font-size:13px;font-weight:bold;">${escapeHtml(org.namaTabung)}</p>
+            <p style="margin:4px 0 0;font-size:12px;font-weight:bold;color:#334155;">${escapeHtml(tajukLaporan)}</p>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#3d0711;color:#ffffff;">
+                <th style="border:1px solid #3d0711;padding:6px;">BIL</th>
+                <th style="border:1px solid #3d0711;padding:6px;">NAMA</th>
+                <th style="border:1px solid #3d0711;padding:6px;">NO K/P</th>
+                <th style="border:1px solid #3d0711;padding:6px;">KAMPUNG</th>
+                <th style="border:1px solid #3d0711;padding:6px;">ALAMAT RUMAH</th>
+                <th style="border:1px solid #3d0711;padding:6px;">KAWASAN PENGUTIP</th>
+                <th style="border:1px solid #3d0711;padding:6px;">NO KEAHLIAN</th>
+                <th style="border:1px solid #3d0711;padding:6px;">TARIKH KEAHLIAN</th>
+                <th style="border:1px solid #3d0711;padding:6px;">CATATAN</th>
+                <th style="border:1px solid #3d0711;padding:6px;">TARIKH MENINGGAL</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${barisJadual || `<tr><td colspan="10" style="border:1px solid #94a3b8;padding:10px;text-align:center;">Tiada rekod untuk dicetak.</td></tr>`}
+            </tbody>
+          </table>
+          <div style="margin-top:24px;display:flex;justify-content:space-between;font-size:11px;">
+            <div>Disediakan oleh:<br/><br/><br/><strong>${escapeHtml(org.setiausaha)}</strong><br/>Setiausaha ${escapeHtml(org.namaTabung)}</div>
+            <div>Disahkan oleh:<br/><br/><br/><strong>${escapeHtml(org.pengerusi)}</strong><br/>Pengerusi ${escapeHtml(org.namaTabung)}</div>
+          </div>
+        </div>
+      `;
+
+      cetakDokumenRasmi(htmlLaporan);
+    });
+
+    // =========================================================================
+    // HALAMAN SIJIL TKK
+    // =========================================================================
+    function janaHtmlSijil(ahli) {
+      const org = dapatkanTetapanOrganisasi();
+      if (!ahli) {
+        return `<p class="text-center text-slate-500 py-8">Sila daftar sekurang-kurangnya seorang ahli untuk memaparkan Sijil TKK.</p>`;
+      }
+
+      return `
+        <div class="mx-auto max-w-3xl rounded-2xl border-[6px] border-double border-[#3d0711] bg-gradient-to-b from-amber-50/40 via-white to-rose-50/30 p-6 sm:p-10 text-center">
+          <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#3d0711]">${escapeHtml(org.namaTabung)}</p>
+          <h3 class="font-sijil mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 uppercase">
+            ${escapeHtml(org.namaMasjid)}
+          </h3>
+          <div class="mx-auto my-4 h-1 w-28 rounded-full bg-[#3d0711]"></div>
+          <p class="font-sijil text-xl sm:text-2xl font-bold tracking-wide text-[#3d0711] uppercase">
+            SIJIL PENGESAHAN KEAHLIAN
+          </p>
+          <p class="mt-4 text-xs sm:text-sm text-slate-600">Dengan ini diperakui bahawa penama di bawah adalah ahli berdaftar yang sah:</p>
+
+          <div class="my-6 rounded-2xl border border-rose-200 bg-white/90 px-6 py-5 shadow-xs">
+            <p class="font-sijil text-xl sm:text-2xl font-extrabold text-slate-900 uppercase">${escapeHtml(ahli.nama)}</p>
+            <p class="mt-1 text-xs sm:text-sm font-semibold text-slate-600">No. Kad Pengenalan: <span class="text-slate-900">${escapeHtml(ahli.noKp)}</span></p>
+            <p class="mt-1 text-xs sm:text-sm font-semibold text-slate-600">No. Keahlian TKK: <span class="font-extrabold text-[#3d0711]">${escapeHtml(ahli.noKeahlian)}</span></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs sm:text-sm bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80">
+            <div><span class="font-semibold text-slate-500">Kampung:</span> <span class="font-bold text-slate-800">${escapeHtml(ahli.kampung)}</span></div>
+            <div><span class="font-semibold text-slate-500">Tarikh Keahlian:</span> <span class="font-bold text-slate-800">${formatTarikhPaparan(ahli.tarikhKeahlian)}</span></div>
+            <div class="sm:col-span-2"><span class="font-semibold text-slate-500">Alamat Rumah:</span> <span class="font-bold text-slate-800">${escapeHtml(ahli.alamatRumah)}</span></div>
+            <div><span class="font-semibold text-slate-500">Kawasan Pengutip:</span> <span class="font-bold text-slate-800">${escapeHtml(ahli.kawasanPengutip)}</span></div>
+            <div><span class="font-semibold text-slate-500">Status Semasa:</span> <span class="font-bold text-[#3d0711]">${escapeHtml(ahli.catatan)}</span></div>
+          </div>
+
+          <div class="mt-10 grid grid-cols-2 gap-6 text-xs sm:text-sm">
+            <div>
+              <div class="mx-auto w-40 border-b border-slate-400 pt-8"></div>
+              <p class="mt-2 font-bold text-slate-900">${escapeHtml(org.setiausaha)}</p>
+              <p class="text-xs text-slate-500">Setiausaha ${escapeHtml(org.namaTabung)}</p>
+            </div>
+            <div>
+              <div class="mx-auto w-40 border-b border-slate-400 pt-8"></div>
+              <p class="mt-2 font-bold text-slate-900">${escapeHtml(org.pengerusi)}</p>
+              <p class="text-xs text-slate-500">Pengerusi ${escapeHtml(org.namaTabung)}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function kemasKiniSenaraiSijil() {
+      const sel = document.getElementById("pilihAhliSijil");
+      const bekas = document.getElementById("pratontonSijilTkk");
+      if (!sel || !bekas) return;
+
+      const pilihanLama = sel.value;
+      sel.innerHTML = semuaDataAhli
+        .map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.noKeahlian)} — ${escapeHtml(a.nama)} (${escapeHtml(a.noKp)})</option>`)
+        .join("");
+
+      if (semuaDataAhli.some((a) => a.id === pilihanLama)) {
+        sel.value = pilihanLama;
+      }
+
+      const ahliDipilih = semuaDataAhli.find((a) => a.id === sel.value) || semuaDataAhli[0] || null;
+      bekas.innerHTML = janaHtmlSijil(ahliDipilih);
+    }
+
+    document.getElementById("pilihAhliSijil").addEventListener("change", () => {
+      const id = document.getElementById("pilihAhliSijil").value;
+      const ahli = semuaDataAhli.find((a) => a.id === id) || null;
+      document.getElementById("pratontonSijilTkk").innerHTML = janaHtmlSijil(ahli);
+    });
+
+    document.getElementById("butangCetakSijil").addEventListener("click", () => {
+      const id = document.getElementById("pilihAhliSijil").value;
+      const ahli = semuaDataAhli.find((a) => a.id === id) || semuaDataAhli[0] || null;
+      if (!ahli) return;
+      cetakDokumenRasmi(janaHtmlSijil(ahli));
+    });
+
+    // =========================================================================
+    // NAVIGASI HALAMAN, TETAPAN & AUTENTIKASI
+    // =========================================================================
+    function tukarHalaman(namaHalaman) {
+      modSemasa = namaHalaman;
+      document.querySelectorAll(".halaman-kandungan").forEach((sek) => sek.classList.add("hidden"));
+      const sasaran = document.getElementById(`halaman-${namaHalaman}`);
+      if (sasaran) sasaran.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const aktif = btn.dataset.nav === namaHalaman;
+        btn.className = aktif
+          ? "nav-item flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold transition whitespace-nowrap bg-[#3d0711] text-white shadow-md"
+          : "nav-item flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold transition whitespace-nowrap text-slate-700 hover:bg-rose-50 hover:text-[#3d0711]";
+      });
+    }
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => tukarHalaman(btn.dataset.nav));
+    });
+
+    // Simpan Tetapan Organisasi
+    document.getElementById("borangTetapanOrganisasi").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const orgBaharu = {
+        namaMasjid: document.getElementById("tetapanNamaMasjid").value.trim() || tetapanDefaultOrg.namaMasjid,
+        namaTabung: document.getElementById("tetapanNamaTabung").value.trim() || tetapanDefaultOrg.namaTabung,
+        pengerusi: document.getElementById("tetapanPengerusi").value.trim() || tetapanDefaultOrg.pengerusi,
+        setiausaha: document.getElementById("tetapanSetiausaha").value.trim() || tetapanDefaultOrg.setiausaha
+      };
+      localStorage.setItem(KUNCI_TETAPAN_ORG, JSON.stringify(orgBaharu));
+      paparTetapanOrganisasiPadaUi();
+      kemasKiniSenaraiSijil();
+      paparMesejGlobal("Tetapan organisasi dan cetakan rasmi berjaya disimpan.");
+    });
+
+    // Tetapan Firebase & Sandaran Eksport
+    function muatKonfigurasiFirebase() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(KUNCI_TETAPAN_FB) || "null");
+        if (cfg && cfg.apiKey && cfg.projectId) {
+          document.getElementById("fbApiKey").value = cfg.apiKey || "";
+          document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
+          document.getElementById("fbProjectId").value = cfg.projectId || "";
+          document.getElementById("fbAppId").value = cfg.appId || "";
+          return cfg;
+        }
+      } catch {
+        // Abaikan ralat parsing
+      }
+      return null;
+    }
+
+    document.getElementById("borangTetapanFirebase").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cfg = {
+        apiKey: document.getElementById("fbApiKey").value.trim(),
+        authDomain: document.getElementById("fbAuthDomain").value.trim(),
+        projectId: document.getElementById("fbProjectId").value.trim(),
+        appId: document.getElementById("fbAppId").value.trim()
+      };
+      if (!cfg.apiKey || !cfg.projectId) {
+        paparMesejGlobal("Sila isi sekurang-kurangnya API Key dan Project ID Firebase.", "ralat");
+        return;
+      }
+      localStorage.setItem(KUNCI_TETAPAN_FB, JSON.stringify(cfg));
+      paparMesejGlobal("Konfigurasi Firebase disimpan. Sila muat semula halaman untuk mengaktifkan sambungan.");
+    });
+
+    document.getElementById("butangSetSemulaFirebase").addEventListener("click", () => {
+      localStorage.removeItem(KUNCI_TETAPAN_FB);
+      document.getElementById("borangTetapanFirebase").reset();
+      gunaFirebase = false;
+      semuaDataAhli = muatDataTempatan();
+      segarSemuaPaparan();
+      paparMesejGlobal("Sistem ditukar kembali kepada Mod Simpanan Tempatan.");
+    });
+
+    // Eksport CSV & JSON
+    function muatTurunFail(namaFail, kandungan, jenisMime) {
+      const blob = new Blob([kandungan], { type: jenisMime });
+      const url = URL.createObjectURL(blob);
+      const pautan = document.createElement("a");
+      pautan.href = url;
+      pautan.download = namaFail;
+      document.body.appendChild(pautan);
+      pautan.click();
+      document.body.removeChild(pautan);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("butangEksportCsv").addEventListener("click", () => {
+      const kepala = ["BIL", "NAMA", "NO K/P", "KAMPUNG", "ALAMAT RUMAH", "KAWASAN PENGUTIP", "NO KEAHLIAN", "TARIKH KEAHLIAN", "CATATAN", "TARIKH MENINGGAL"];
+      const baris = semuaDataAhli.map((a, i) =>
+        [
+          i + 1, a.nama, a.noKp, a.kampung, a.alamatRumah,
+          a.kawasanPengutip, a.noKeahlian, a.tarikhKeahlian, a.catatan, a.tarikhMeninggal || ""
+        ]
+          .map((v) => `"${String(v || "").replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      muatTurunFail("rekod-tkk-masjid-al-idrisi.csv", [kepala.join(","), ...baris].join("\n"), "text/csv;charset=utf-8;");
+      paparMesejGlobal("Fail CSV berjaya dimuat turun.");
+    });
+
+    document.getElementById("butangEksportJson").addEventListener("click", () => {
+      muatTurunFail("sandaran-tkk-masjid-al-idrisi.json", JSON.stringify(semuaDataAhli, null, 2), "application/json");
+      paparMesejGlobal("Fail sandaran JSON berjaya dimuat turun.");
+    });
+
+    // =========================================================================
+    // PENGESAHAN LOG MASUK & INISIALISASI SISTEM
+    // =========================================================================
+    function masukKeSistem(emelPentadbir, labelMod = "") {
+      sessionStorage.setItem(KUNCI_SESI_DEMO, emelPentadbir);
+      document.getElementById("paparanLogMasuk").classList.add("hidden");
+      document.getElementById("paparanSistem").classList.remove("hidden");
+      document.getElementById("infoPengguna").textContent = labelMod ? `${emelPentadbir} (${labelMod})` : emelPentadbir;
+
+      setTarikhSemasaHeader();
+      paparTetapanOrganisasiPadaUi();
+
+      if (!gunaFirebase) {
+        semuaDataAhli = muatDataTempatan();
+        segarSemuaPaparan();
+      }
+    }
+
+    function keluarDariSistem() {
+      sessionStorage.removeItem(KUNCI_SESI_DEMO);
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      document.getElementById("paparanSistem").classList.add("hidden");
+      document.getElementById("paparanLogMasuk").classList.remove("hidden");
+    }
+
+    document.getElementById("borangLogMasuk").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emel = document.getElementById("emelPentadbir").value.trim();
+      const kataLaluan = document.getElementById("kataLaluanPentadbir").value;
+      const mesej = document.getElementById("mesejLogMasuk");
+
+      if (gunaFirebase && firebaseAuth) {
+        mesej.className = "mt-4 min-h-[20px] text-sm font-medium text-slate-600";
+        mesej.textContent = "Sedang mengesahkan dengan Firebase...";
+        try {
+          await signInWithEmailAndPassword(firebaseAuth, emel, kataLaluan);
+          mesej.textContent = "";
+          return;
+        } catch (err) {
+          mesej.className = "mt-4 min-h-[20px] text-sm font-semibold text-red-700";
+          mesej.textContent = "Pengesahan Firebase gagal: " + err.message;
+          return;
+        }
+      }
+
+      masukKeSistem(emel || "pentadbir@masjidalidrisi.my", "Mod Demo");
+    });
+
+    document.getElementById("butangLogMasukDemo").addEventListener("click", () => {
+      const emel = document.getElementById("emelPentadbir").value.trim() || "pentadbir@masjidalidrisi.my";
+      masukKeSistem(emel, "Mod Demo");
+    });
+
+    document.getElementById("butangLogKeluar").addEventListener("click", async () => {
+      if (gunaFirebase && firebaseAuth) {
+        try {
+          await signOut(firebaseAuth);
+        } catch {
+          // Teruskan log keluar tempatan
+        }
+      }
+      keluarDariSistem();
+    });
+
+    // Mulakan Aplikasi
+    (async function mulakanAplikasi() {
+      const cfgFirebase = muatKonfigurasiFirebase();
+      if (cfgFirebase) {
+        try {
+          for (const appSedia of getApps()) {
+            await deleteApp(appSedia);
+          }
+          const app = initializeApp(cfgFirebase);
+          firebaseAuth = getAuth(app);
+          firebaseDb = getFirestore(app);
+          gunaFirebase = true;
+
+          const notis = document.getElementById("notisKonfigurasi");
+          if (notis) {
+            notis.className = "mt-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900 leading-relaxed";
+            notis.innerHTML = `<p class="font-bold">Sambungan Firebase Aktif (${escapeHtml(cfgFirebase.projectId)})</p><p class="mt-1">Sila log masuk menggunakan akaun pentadbir berdaftar.</p>`;
+          }
+
+          onAuthStateChanged(firebaseAuth, (user) => {
+            if (user) {
+              masukKeSistem(user.email || "Pentadbir Firebase", "Cloud Firestore");
+              const q = query(collection(firebaseDb, "ahli_khairat"), orderBy("nama", "asc"));
+              unsubscribeSnapshot = onSnapshot(q, (snap) => {
+                semuaDataAhli = snap.docs.map((d) => selarasRekodKematian({ id: d.id, ...d.data() }));
+                segarSemuaPaparan();
+              });
+            } else {
+              keluarDariSistem();
+            }
+          });
+          return;
+        } catch (err) {
+          console.warn("Gagal menyambung Firebase, beralih ke Mod Tempatan:", err);
+          gunaFirebase = false;
+        }
+      }
+
+      const sesiSediaAda = sessionStorage.getItem(KUNCI_SESI_DEMO);
+      if (sesiSediaAda) {
+        masukKeSistem(sesiSediaAda, "Mod Demo");
+      }
+    })();
+  </script>
+</body>
+</html>
