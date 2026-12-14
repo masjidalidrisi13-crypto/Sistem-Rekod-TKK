@@ -990,6 +990,15 @@
     const KUNCI_TETAPAN_FB = "tkk_masjid_al_idrisi_fb_v2";
     const KUNCI_SESI_DEMO = "tkk_masjid_al_idrisi_demo_session_v2";
 
+    const konfigurasiFirebaseDefault = {
+      apiKey: "AIzaSyDuKf2pxvWu5Sp59IiY7H-26D6ENlQtswY",
+      authDomain: "sistem-rekod-tabung-khairat.firebaseapp.com",
+      projectId: "sistem-rekod-tabung-khairat",
+      storageBucket: "sistem-rekod-tabung-khairat.firebasestorage.app",
+      messagingSenderId: "995929158546",
+      appId: "1:995929158546:web:3b5d1375dbcd69da19474b"
+    };
+
     // Tetapan Lalai Organisasi
     const tetapanDefaultOrg = {
       namaMasjid: "Masjid Al - Idrisi Mukim Banggol Setol",
@@ -2075,7 +2084,11 @@
       } catch {
         // Abaikan ralat parsing
       }
-      return null;
+      document.getElementById("fbApiKey").value = konfigurasiFirebaseDefault.apiKey;
+      document.getElementById("fbAuthDomain").value = konfigurasiFirebaseDefault.authDomain;
+      document.getElementById("fbProjectId").value = konfigurasiFirebaseDefault.projectId;
+      document.getElementById("fbAppId").value = konfigurasiFirebaseDefault.appId;
+      return konfigurasiFirebaseDefault;
     }
 
     document.getElementById("borangTetapanFirebase").addEventListener("submit", (e) => {
