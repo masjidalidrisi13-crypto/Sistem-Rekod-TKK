@@ -657,9 +657,9 @@
   </main>
 
   <!-- Paparan Utama Sistem (Selepas Log Masuk) -->
-  <div id="paparanSistem" class="hidden mx-auto w-full max-w-none px-3 sm:px-6 py-4 sm:py-6">
+  <div id="paparanSistem" class="hidden mx-auto w-full max-w-none px-3 sm:px-6 py-4 sm:py-6 lg:py-0 lg:pr-0 lg:pl-[240px]">
     <!-- 1. BANNER HEADER ATAS (Merah Tua Gelap Pekat, sudut melengkung 24px) -->
-    <header class="relative rounded-3xl bg-gradient-to-br from-[#3d0711] via-[#4a0915] to-[#2b040b] px-6 py-6 sm:px-9 sm:py-7 text-white shadow-xl">
+    <header class="relative rounded-3xl bg-gradient-to-br from-[#3d0711] via-[#4a0915] to-[#2b040b] px-6 py-6 sm:px-9 sm:py-7 text-white shadow-xl lg:rounded-none lg:px-[25px] lg:py-[18px]">
       <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
         <div class="absolute -right-12 -top-12 h-52 w-52 rounded-full bg-white/5"></div>
         <div class="absolute right-24 -bottom-16 h-40 w-40 rounded-full bg-amber-500/10"></div>
@@ -737,9 +737,9 @@
     <div id="mesejGlobal" class="hidden mt-4 rounded-full bg-emerald-50 border border-emerald-200 px-5 py-2.5 text-sm font-medium text-emerald-800 shadow-xs"></div>
 
     <!-- 2. SUSUN ATUR UTAMA: SIDEBAR KIRI + KANDUNGAN KANAN -->
-    <div class="mt-6 flex flex-col lg:flex-row gap-6 items-start">
+    <div class="mt-6 flex flex-col lg:mt-0 lg:p-[25px] lg:pt-6">
       <!-- SIDEBAR KIRI -->
-      <aside class="w-full lg:w-72 shrink-0 rounded-3xl bg-white p-4 shadow-sm border border-slate-200/80">
+      <aside class="w-full lg:fixed lg:left-0 lg:top-0 lg:z-40 lg:flex lg:h-screen lg:w-[240px] lg:flex-col lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:border-slate-200/80 rounded-3xl bg-white p-4 shadow-sm border border-slate-200/80">
         <!-- Kad Mini Masjid di Bahagian Atas Sidebar -->
         <div class="rounded-2xl bg-[#3d0711] p-4 text-white shadow-inner">
           <p id="sidebarNamaMasjid" class="text-sm font-extrabold uppercase tracking-wide leading-snug">
@@ -804,14 +804,14 @@
         </nav>
 
         <!-- Status Akaun Pentadbir -->
-        <div class="mt-8 pt-3 border-t border-slate-100 px-2">
+        <div class="mt-8 pt-3 border-t border-slate-100 px-2 lg:mt-auto">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pentadbir Aktif</p>
           <p id="infoPengguna" class="mt-0.5 truncate text-sm font-medium text-slate-600">pentadbir@masjidalidrisi.my</p>
         </div>
       </aside>
 
       <!-- KAWASAN KANDUNGAN UTAMA KANAN -->
-      <main class="w-full flex-1 min-w-0">
+      <main class="w-full flex-1 min-w-0 lg:w-auto">
         <!-- ========================================================= -->
         <!-- HALAMAN 1: UTAMA (DASHBOARD ANALISA)                      -->
         <!-- ========================================================= -->
