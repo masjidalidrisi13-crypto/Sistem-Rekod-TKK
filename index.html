@@ -1990,6 +1990,7 @@
     const bekasCatatanManual = document.getElementById("bekasCatatanManual");
     const inputCatatanManual = document.getElementById("catatanManual");
     const inputNoKp = document.getElementById("noKp");
+    const inputNoTelefon = document.getElementById("noTelefon");
     const petunjukStatusKematian = document.getElementById("petunjukStatusKematian");
     const pilihanCatatanStandard = ["Aktif", "Tidak Aktif"];
     const inputKampungBorang = document.getElementById("kampung");
@@ -2031,6 +2032,26 @@
     }
 
     inputNoKp.addEventListener("input", kemasKiniFormatNoKp);
+
+    function kemasKiniFormatNoTelefon() {
+      const nilaiAsal = inputNoTelefon.value;
+      const posisiAsal = inputNoTelefon.selectionStart || 0;
+      const bilDigitSebelum = (nilaiAsal.slice(0, posisiAsal).match(/\d/g) || []).length;
+      const digit = nilaiAsal.replace(/\D/g, "").slice(0, 11);
+      const nilaiBerformat = digit.length > 3 ? `${digit.slice(0, 3)}-${digit.slice(3)}` : digit;
+
+      inputNoTelefon.value = nilaiBerformat;
+      let posisiBaru = 0;
+      let digitDikira = 0;
+      while (posisiBaru < nilaiBerformat.length && digitDikira < bilDigitSebelum) {
+        if (/\d/.test(nilaiBerformat[posisiBaru])) digitDikira += 1;
+        posisiBaru += 1;
+      }
+      if (digitDikira >= 3 && nilaiBerformat[posisiBaru] === "-") posisiBaru += 1;
+      inputNoTelefon.setSelectionRange(posisiBaru, posisiBaru);
+    }
+
+    inputNoTelefon.addEventListener("input", kemasKiniFormatNoTelefon);
 
     const pilihanKampungBorang = [
       { nama: "Banggol Setol Pondok", kod: "BP" },
@@ -2339,7 +2360,9 @@
         kemasKiniFormatNoKp();
         tetapkanNilaiKampungBorang(ahli.kampung || "");
         document.getElementById("alamatRumah").value = ahli.alamatRumah || "";
-        document.getElementById("noTelefon").value = ahli.noTelefon || "";
+        inputNoTelefon.value = ahli.noTelefon || "";
+        inputNoTelefon.setSelectionRange(inputNoTelefon.value.length, inputNoTelefon.value.length);
+        kemasKiniFormatNoTelefon();
         tetapkanNilaiKawasanPengutipBorang(ahli.kawasanPengutip || "");
         document.getElementById("noKeahlian").value = ahli.noKeahlian || "";
         document.getElementById("tarikhKeahlian").value = ahli.tarikhKeahlian || "";
