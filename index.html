@@ -148,14 +148,42 @@
             <label for="kampung" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
               Kampung <span class="text-red-600">*</span>
             </label>
-            <input
-              type="text"
-              id="kampung"
-              list="senaraiCadanganKampung"
-              placeholder="Masukkan nama kampung"
-              required
-              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
-            />
+            <div class="relative">
+              <input
+                type="text"
+                id="kampung"
+                placeholder="Pilih nama kampung"
+                aria-haspopup="dialog"
+                aria-controls="modalPilihKampung"
+                aria-required="true"
+                readonly
+                class="w-full cursor-pointer rounded-2xl border border-slate-300 bg-white px-4 py-2.5 pr-11 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              />
+              <button
+                type="button"
+                id="butangBukaPemilihKampung"
+                class="absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 hover:text-[#3d0711] focus:outline-none"
+                aria-label="Pilih kampung"
+                aria-haspopup="dialog"
+                aria-controls="modalPilihKampung"
+                aria-expanded="false"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+            <div id="bekasKampungManual" class="hidden mt-2">
+              <label for="kampungManual" class="mb-1.5 block text-xs font-semibold text-rose-900">
+                Nama Kampung Lain-lain <span class="text-red-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="kampungManual"
+                placeholder="Masukkan nama kampung"
+                class="w-full rounded-2xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-950 placeholder-rose-400 focus:border-[#3d0711] focus:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              />
+            </div>
           </div>
 
           <!-- ALAMAT RUMAH -->
@@ -280,7 +308,50 @@
     </div>
   </div>
 
-  <!-- Datalist cadangan bagi Catatan & Kampung -->
+  <!-- Modal Pilih Kampung -->
+  <div
+    id="modalPilihKampung"
+    class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 p-4"
+    aria-hidden="true"
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tajukModalPilihKampung"
+      tabindex="-1"
+      class="my-8 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
+    >
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
+        <div>
+          <span class="inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#3d0711]">
+            Borang Rekod Keahlian
+          </span>
+          <h3 id="tajukModalPilihKampung" class="mt-1 text-lg font-bold text-slate-900">Pilih Kampung</h3>
+        </div>
+        <button
+          type="button"
+          id="butangTutupPemilihKampung"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+          aria-label="Tutup pilihan kampung"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="overflow-y-auto p-4 sm:p-5">
+        <table class="w-full border-separate border-spacing-0 text-sm">
+          <thead class="sticky top-0 z-10 bg-[#3d0711] text-left text-xs font-bold uppercase tracking-wide text-white">
+            <tr>
+              <th scope="col" class="rounded-l-xl px-4 py-3">Kampung</th>
+              <th scope="col" class="w-24 rounded-r-xl px-4 py-3 text-center">Kod</th>
+            </tr>
+          </thead>
+          <tbody id="barisPilihanKampung" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datalist cadangan bagi Catatan -->
   <datalist id="senaraiCadanganCatatan">
     <option value="Aktif"></option>
     <option value="Tertunggak"></option>
@@ -288,9 +359,6 @@
     <option value="Meninggal Dunia"></option>
     <option value="Pindah Kariah"></option>
   </datalist>
-  <!-- Datalist cadangan bagi Kampung -->
-  <datalist id="senaraiCadanganKampung"></datalist>
-
   <!-- Paparan Log Masuk Pentadbir / AJK -->
   <main id="paparanLogMasuk" class="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4 py-8 sm:py-12">
     <div class="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
@@ -1241,7 +1309,6 @@
 
     function kemasKiniPenapisDanCadangan() {
       const selKampung = document.getElementById("tapisKampung");
-      const datalistKg = document.getElementById("senaraiCadanganKampung");
       const nilaiSemasa = selKampung ? selKampung.value : "SEMUA";
 
       const setKampung = new Set();
@@ -1253,10 +1320,6 @@
 
       const senaraiKg = Array.from(setKampung).sort((a, b) => a.localeCompare(b));
       const senaraiPengutip = Array.from(setPengutip).sort((a, b) => a.localeCompare(b));
-
-      if (datalistKg) {
-        datalistKg.innerHTML = senaraiKg.map((kg) => `<option value="${escapeHtml(kg)}"></option>`).join("");
-      }
 
       if (selKampung) {
         let optHtml = `<option value="SEMUA">Semua Kampung / Pengutip</option>`;
@@ -1698,6 +1761,138 @@
     const inputCatatanManual = document.getElementById("catatanManual");
     const petunjukStatusKematian = document.getElementById("petunjukStatusKematian");
     const pilihanCatatanStandard = ["Aktif", "Tidak Aktif"];
+    const inputKampungBorang = document.getElementById("kampung");
+    const bekasKampungManual = document.getElementById("bekasKampungManual");
+    const inputKampungManual = document.getElementById("kampungManual");
+    const modalPilihKampung = document.getElementById("modalPilihKampung");
+    const butangBukaPemilihKampung = document.getElementById("butangBukaPemilihKampung");
+    const butangTutupPemilihKampung = document.getElementById("butangTutupPemilihKampung");
+    const barisPilihanKampung = document.getElementById("barisPilihanKampung");
+    const pilihanKampungBorang = [
+      { nama: "Banggol Setol Pondok", kod: "BP" },
+      { nama: "Banggol Setol Surau", kod: "BS" },
+      { nama: "Berek 12", kod: "BR" },
+      { nama: "Bgl Kuin", kod: "BK" },
+      { nama: "Alor Lenggok", kod: "AL" },
+      { nama: "Gebeng", kod: "GE" },
+      { nama: "Pak Jak", kod: "PJ" },
+      { nama: "Lumpur", kod: "LP" },
+      { nama: "Machang Bubuk", kod: "MB" },
+      { nama: "L Kawah Luar", kod: "KL" },
+      { nama: "L Kawah dalam", kod: "KD" },
+      { nama: "L Kawah Hilir", kod: "KH" },
+      { nama: "Mengkirim", kod: "MK" },
+      { nama: "Lubuk Puyu", kod: "LY" },
+      { nama: "Chenerai", kod: "CN" },
+      { nama: "T Sangkut", kod: "TS" },
+      { nama: "Lain - lain", kod: "LL" }
+    ];
+
+    function kemasKiniPaparanKampungManual() {
+      const adalahLain = inputKampungBorang.value === "Lain - lain";
+      bekasKampungManual.classList.toggle("hidden", !adalahLain);
+      inputKampungManual.required = adalahLain;
+      if (!adalahLain) inputKampungManual.value = "";
+    }
+
+    function tetapkanNilaiKampungBorang(nilaiKampung) {
+      const bersih = (nilaiKampung || "").trim();
+      const padanan = pilihanKampungBorang.find((pilihan) =>
+        pilihan.nama !== "Lain - lain" && pilihan.nama.toLowerCase() === bersih.toLowerCase()
+      );
+
+      if (padanan) {
+        inputKampungBorang.value = padanan.nama;
+        inputKampungManual.value = "";
+      } else if (bersih) {
+        inputKampungBorang.value = "Lain - lain";
+        inputKampungManual.value = bersih === "Lain - lain" ? "" : bersih;
+      } else {
+        inputKampungBorang.value = "";
+        inputKampungManual.value = "";
+      }
+
+      kemasKiniPaparanKampungManual();
+    }
+
+    function dapatkanNilaiKampungBorang() {
+      return inputKampungBorang.value === "Lain - lain"
+        ? inputKampungManual.value.trim()
+        : inputKampungBorang.value.trim();
+    }
+
+    barisPilihanKampung.innerHTML = pilihanKampungBorang.map(({ nama, kod }) => `
+      <tr>
+        <td colspan="2" class="p-0">
+          <button
+            type="button"
+            data-kampung="${escapeHtml(nama)}"
+            aria-pressed="false"
+            class="grid w-full grid-cols-[minmax(0,1fr)_6rem] items-center rounded-lg text-left text-slate-700 transition hover:bg-rose-50 hover:text-[#3d0711] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3d0711]"
+          >
+            <span class="px-4 py-2.5">${escapeHtml(nama)}</span>
+            <span class="px-4 py-2.5 text-center font-semibold">${escapeHtml(kod)}</span>
+          </button>
+        </td>
+      </tr>
+    `).join("");
+
+    function bukaModalPilihKampung() {
+      barisPilihanKampung.querySelectorAll("button[data-kampung]").forEach((butang) => {
+        const dipilih = butang.dataset.kampung === inputKampungBorang.value;
+        butang.setAttribute("aria-pressed", String(dipilih));
+        butang.classList.toggle("bg-rose-50", dipilih);
+        butang.classList.toggle("font-bold", dipilih);
+      });
+      modalPilihKampung.classList.remove("hidden");
+      modalPilihKampung.classList.add("flex");
+      modalPilihKampung.setAttribute("aria-hidden", "false");
+      butangBukaPemilihKampung.setAttribute("aria-expanded", "true");
+      butangTutupPemilihKampung.focus();
+    }
+
+    function tutupModalPilihKampung(fokusNamaManual = false) {
+      modalPilihKampung.classList.add("hidden");
+      modalPilihKampung.classList.remove("flex");
+      modalPilihKampung.setAttribute("aria-hidden", "true");
+      butangBukaPemilihKampung.setAttribute("aria-expanded", "false");
+      if (fokusNamaManual) {
+        inputKampungManual.focus();
+      } else {
+        inputKampungBorang.focus();
+      }
+    }
+
+    inputKampungBorang.addEventListener("click", bukaModalPilihKampung);
+    inputKampungBorang.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        bukaModalPilihKampung();
+      }
+    });
+    butangBukaPemilihKampung.addEventListener("click", bukaModalPilihKampung);
+    butangTutupPemilihKampung.addEventListener("click", tutupModalPilihKampung);
+    modalPilihKampung.addEventListener("click", (e) => {
+      if (e.target === modalPilihKampung) tutupModalPilihKampung();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modalPilihKampung.classList.contains("hidden")) {
+        tutupModalPilihKampung();
+      }
+    });
+    barisPilihanKampung.addEventListener("click", (e) => {
+      const butang = e.target.closest("button[data-kampung]");
+      if (!butang) return;
+      const kampungDipilih = butang.dataset.kampung;
+      const kampungSebelum = inputKampungBorang.value;
+      inputKampungBorang.value = kampungDipilih;
+      if (kampungDipilih !== "Lain - lain" || kampungSebelum !== "Lain - lain") {
+        inputKampungManual.value = "";
+      }
+      kemasKiniPaparanKampungManual();
+      document.getElementById("mesejBorangModal").textContent = "";
+      tutupModalPilihKampung(kampungDipilih === "Lain - lain");
+    });
 
     function kemasKiniPaparanCatatanManual() {
       const adalahLain = inputCatatan.value === "LAIN_LAIN";
@@ -1771,7 +1966,7 @@
         document.getElementById("ahliId").value = ahli.id;
         document.getElementById("nama").value = ahli.nama || "";
         document.getElementById("noKp").value = ahli.noKp || "";
-        document.getElementById("kampung").value = ahli.kampung || "";
+        tetapkanNilaiKampungBorang(ahli.kampung || "");
         document.getElementById("alamatRumah").value = ahli.alamatRumah || "";
         document.getElementById("kawasanPengutip").value = ahli.kawasanPengutip || "";
         document.getElementById("noKeahlian").value = ahli.noKeahlian || "";
@@ -1782,6 +1977,7 @@
         document.getElementById("tajukModalAhli").textContent = "Daftar Ahli Baharu";
         borangAhli.reset();
         document.getElementById("ahliId").value = "";
+        tetapkanNilaiKampungBorang("");
         tetapkanNilaiCatatanBorang("Aktif");
         document.getElementById("tarikhKeahlian").value = new Date().toISOString().slice(0, 10);
         const bilSeterusnya = String(semuaDataAhli.length + 1).padStart(3, "0");
@@ -1804,11 +2000,25 @@
 
     borangAhli.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const kampungUntukSimpan = dapatkanNilaiKampungBorang();
+      if (!kampungUntukSimpan) {
+        const mesej = document.getElementById("mesejBorangModal");
+        mesej.className = "min-h-[20px] text-sm font-medium text-red-700";
+        if (inputKampungBorang.value === "Lain - lain") {
+          mesej.textContent = "Sila masukkan nama kampung lain-lain.";
+          inputKampungManual.focus();
+        } else {
+          mesej.textContent = "Sila pilih kampung daripada senarai.";
+          bukaModalPilihKampung();
+        }
+        return;
+      }
+
       const idSedia = document.getElementById("ahliId").value.trim();
       const payload = {
         nama: document.getElementById("nama").value.trim(),
         noKp: document.getElementById("noKp").value.trim(),
-        kampung: document.getElementById("kampung").value.trim(),
+        kampung: kampungUntukSimpan,
         alamatRumah: document.getElementById("alamatRumah").value.trim(),
         kawasanPengutip: document.getElementById("kawasanPengutip").value.trim(),
         noKeahlian: document.getElementById("noKeahlian").value.trim(),
