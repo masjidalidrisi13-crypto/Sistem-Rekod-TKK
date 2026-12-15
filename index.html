@@ -36,7 +36,7 @@
       align-items: center;
       justify-content: center;
       gap: 8mm;
-      margin-top: 5mm;
+      margin-top: 15mm;
     }
     .sijil-logo-row img {
       width: 32mm;
@@ -154,6 +154,9 @@
       @page {
         size: A4 portrait;
         margin: 0;
+      }
+      body > :not(#kawasanCetakanRasmi) {
+        display: none !important;
       }
       body * {
         visibility: hidden;
@@ -2376,7 +2379,6 @@
         tetapkanNilaiKampungBorang("");
         tetapkanNilaiKawasanPengutipBorang("");
         tetapkanNilaiCatatanBorang("Aktif");
-        document.getElementById("tarikhKeahlian").value = new Date().toISOString().slice(0, 10);
         const bilSeterusnya = String(semuaDataAhli.length + 1).padStart(3, "0");
         document.getElementById("noKeahlian").value = `TKK-${bilSeterusnya}`;
       }
