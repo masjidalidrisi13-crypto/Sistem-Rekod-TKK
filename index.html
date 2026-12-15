@@ -7,13 +7,117 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', Arial, sans-serif;
     }
     .font-sijil {
       font-family: 'Playfair Display', Georgia, serif;
+    }
+    .sijil-a4 {
+      width: min(210mm, 100%);
+      min-height: 297mm;
+      box-sizing: border-box;
+      margin: 0 auto;
+      padding: 10mm 14mm;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      color: #111111;
+      font: 10pt Arial, sans-serif;
+      box-shadow: 0 4px 20px rgb(15 23 42 / 12%);
+    }
+    .sijil-header {
+      text-align: center;
+    }
+    .sijil-logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8mm;
+    }
+    .sijil-logo-row img {
+      width: 32mm;
+      height: 32mm;
+      object-fit: contain;
+    }
+    .sijil-arabic {
+      margin: 4mm 0 1mm;
+      font-family: "Noto Naskh Arabic", "Traditional Arabic", serif;
+      font-size: 13pt;
+      line-height: 1.5;
+      direction: rtl;
+    }
+    .sijil-org {
+      margin: 1mm 0;
+      font-size: 10pt;
+      font-weight: 700;
+    }
+    .sijil-address,
+    .sijil-phone {
+      margin: 1mm 0 0;
+      font-size: 9pt;
+    }
+    .sijil-title {
+      margin: 16mm 0 10mm 8mm;
+      color: #c90000;
+      font-family: "Great Vibes", "Brush Script MT", cursive;
+      font-size: 42pt;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    .sijil-intro {
+      margin: 0 0 4mm;
+      font-size: 10pt;
+      font-weight: 700;
+    }
+    .sijil-data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10pt;
+      line-height: 1.35;
+    }
+    .sijil-data td {
+      padding: 1.5mm 0;
+      vertical-align: top;
+    }
+    .sijil-data td:first-child {
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    .sijil-data td:nth-child(2) {
+      width: 5mm;
+      text-align: center;
+    }
+    .sijil-data .sijil-row-gap td {
+      padding-top: 5mm;
+    }
+    .sijil-motto {
+      margin: 14mm 0 0;
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .sijil-signature {
+      width: max-content;
+      max-width: 100%;
+      margin: 25mm 0 0 32%;
+      font-size: 9pt;
+      line-height: 1.35;
+    }
+    .sijil-signature-line {
+      width: 54mm;
+      margin-bottom: 1mm;
+      border-bottom: 1px dotted #555555;
+    }
+    .sijil-print-date {
+      margin: auto 0 0;
+      padding-top: 12mm;
+      color: #003b79;
+      text-align: right;
+      font-size: 9pt;
     }
     /* Tema Merah Tua Gelap Pekat (Deep Dark Maroon / Crimson) */
     .bg-maroon-dark {
@@ -33,6 +137,10 @@
     }
     /* Gaya cetakan bersih untuk Laporan & Sijil TKK */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
       body * {
         visibility: hidden;
       }
@@ -50,6 +158,15 @@
         padding: 12px !important;
         margin: 0 !important;
         box-shadow: none !important;
+      }
+      #kawasanCetakanRasmi.cetak-a4 {
+        width: 210mm !important;
+        padding: 0 !important;
+      }
+      #kawasanCetakanRasmi.cetak-a4 .sijil-a4 {
+        width: 210mm;
+        min-height: 297mm;
+        box-shadow: none;
       }
       .no-print {
         display: none !important;
@@ -2318,14 +2435,16 @@
       }
     });
 
-    function cetakDokumenRasmi(htmlKandungan) {
+    function cetakDokumenRasmi(htmlKandungan, cetakanA4 = false) {
       const bekasCetak = document.getElementById("kawasanCetakanRasmi");
       if (!bekasCetak) return;
       bekasCetak.innerHTML = htmlKandungan;
+      bekasCetak.classList.toggle("cetak-a4", cetakanA4);
       bekasCetak.classList.remove("hidden");
       window.print();
       setTimeout(() => {
         bekasCetak.classList.add("hidden");
+        bekasCetak.classList.remove("cetak-a4");
       }, 300);
     }
 
@@ -2416,44 +2535,72 @@
         return `<p class="text-center text-slate-500 py-8">Sila daftar sekurang-kurangnya seorang ahli untuk memaparkan Sijil TKK.</p>`;
       }
 
+      const bulanMalaysia = [
+        "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+        "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+      ];
+      const bahagianTarikhAhli = String(ahli.tarikhKeahlian || "").split("-");
+      const indeksBulanAhli = Number(bahagianTarikhAhli[1]) - 1;
+      const tarikhKeahlianPanjang =
+        bahagianTarikhAhli.length === 3 && bulanMalaysia[indeksBulanAhli]
+          ? `${Number(bahagianTarikhAhli[2])} ${bulanMalaysia[indeksBulanAhli]} ${bahagianTarikhAhli[0]}`
+          : formatTarikhPaparan(ahli.tarikhKeahlian);
+      const hariIni = new Date();
+      const tarikhCetakan = `${String(hariIni.getDate()).padStart(2, "0")}/${String(hariIni.getMonth() + 1).padStart(2, "0")}/${hariIni.getFullYear()}`;
+      const namaMasjidSijil = org.namaMasjid.replace(/\s*-\s*/g, "-");
+
       return `
-        <div class="mx-auto max-w-3xl rounded-2xl border-[6px] border-double border-[#3d0711] bg-gradient-to-b from-amber-50/40 via-white to-rose-50/30 p-6 sm:p-10 text-center">
-          <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-[#3d0711]">${escapeHtml(org.namaTabung)}</p>
-          <h3 class="font-sijil mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 uppercase">
-            ${escapeHtml(org.namaMasjid)}
-          </h3>
-          <div class="mx-auto my-4 h-1 w-28 rounded-full bg-[#3d0711]"></div>
-          <p class="font-sijil text-xl sm:text-2xl font-bold tracking-wide text-[#3d0711] uppercase">
-            SIJIL PENGESAHAN KEAHLIAN
-          </p>
-          <p class="mt-4 text-xs sm:text-sm text-slate-600">Dengan ini diperakui bahawa penama di bawah adalah ahli berdaftar yang sah:</p>
-
-          <div class="my-6 rounded-2xl border border-rose-200 bg-white/90 px-6 py-5 shadow-xs">
-            <p class="font-sijil text-xl sm:text-2xl font-extrabold text-slate-900 uppercase">${escapeHtml(ahli.nama)}</p>
-            <p class="mt-1 text-xs sm:text-sm font-semibold text-slate-600">No. Kad Pengenalan: <span class="text-slate-900">${escapeHtml(ahli.noKp)}</span></p>
-            <p class="mt-1 text-xs sm:text-sm font-semibold text-slate-600">No. Keahlian TKK: <span class="font-extrabold text-[#3d0711]">${escapeHtml(ahli.noKeahlian)}</span></p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs sm:text-sm bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80">
-            <div><span class="font-semibold text-slate-500">Kampung:</span> <span class="font-bold text-slate-800">${escapeHtml(ahli.kampung)}</span></div>
-            <div><span class="font-semibold text-slate-500">Tarikh Keahlian:</span> <span class="font-bold text-slate-800">${formatTarikhPaparan(ahli.tarikhKeahlian)}</span></div>
-            <div class="sm:col-span-2"><span class="font-semibold text-slate-500">Alamat Rumah:</span> <span class="font-bold text-slate-800">${escapeHtml(ahli.alamatRumah)}</span></div>
-            <div><span class="font-semibold text-slate-500">Kawasan Pengutip:</span> <span class="font-bold text-slate-800">${escapeHtml(ahli.kawasanPengutip)}</span></div>
-            <div><span class="font-semibold text-slate-500">Status Semasa:</span> <span class="font-bold text-[#3d0711]">${escapeHtml(ahli.catatan)}</span></div>
-          </div>
-
-          <div class="mt-10 grid grid-cols-2 gap-6 text-xs sm:text-sm">
-            <div>
-              <div class="mx-auto w-40 border-b border-slate-400 pt-8"></div>
-              <p class="mt-2 font-bold text-slate-900">${escapeHtml(org.setiausaha)}</p>
-              <p class="text-xs text-slate-500">Setiausaha ${escapeHtml(org.namaTabung)}</p>
+        <div class="sijil-a4">
+          <header class="sijil-header">
+            <div class="sijil-logo-row">
+              <img src="assets/logo-masjid.png" alt="Logo Masjid Al-Idrisi">
+              <img src="assets/logo-tkk.jpg" alt="Logo Tabung Khairat Kematian">
             </div>
-            <div>
-              <div class="mx-auto w-40 border-b border-slate-400 pt-8"></div>
-              <p class="mt-2 font-bold text-slate-900">${escapeHtml(org.pengerusi)}</p>
-              <p class="text-xs text-slate-500">Pengerusi ${escapeHtml(org.namaTabung)}</p>
-            </div>
+            <p class="sijil-arabic" lang="ar">تابونغ خيرات كيماتيان مسجد الإدريسي مقيم بنقول ستول</p>
+            <p class="sijil-org">${escapeHtml(`${org.namaTabung} ${namaMasjidSijil}`.toUpperCase())}</p>
+            <p class="sijil-address">17000 PASIR MAS,KELANTAN.</p>
+            <p class="sijil-phone">No. Tel : 019 - 9178538</p>
+          </header>
+
+          <h1 class="sijil-title">Sijil Keahlian</h1>
+
+          <main>
+            <p class="sijil-intro">BAHAWASANYA DENGAN INI DIAKUI BAHAWA :</p>
+            <table class="sijil-data">
+              <tbody>
+                <tr>
+                  <td>NAMA</td><td>:</td><td>${escapeHtml(ahli.nama)}</td>
+                </tr>
+                <tr>
+                  <td>NO KP</td><td>:</td><td>${escapeHtml(ahli.noKp || "-")}</td>
+                </tr>
+                <tr class="sijil-row-gap">
+                  <td>ALAMAT RUMAH</td><td>:</td><td>${escapeHtml(ahli.alamatRumah)}</td>
+                </tr>
+                <tr class="sijil-row-gap">
+                  <td>KAWASAN PENGUTIP</td><td>:</td><td>${escapeHtml(ahli.kawasanPengutip)}</td>
+                </tr>
+                <tr class="sijil-row-gap">
+                  <td>NO KEAHLIAN</td><td>:</td><td>${escapeHtml(ahli.noKeahlian)}</td>
+                </tr>
+                <tr class="sijil-row-gap">
+                  <td>AHLI TABUNG KHAIRAT KEMATIAN MMBS PADA</td><td>:</td><td>${escapeHtml(tarikhKeahlianPanjang)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </main>
+
+          <p class="sijil-motto">&quot; MUAFAKAT MEMBAWA BERKAT &quot;</p>
+
+          <div class="sijil-signature">
+            <div class="sijil-signature-line"></div>
+            <strong>(${escapeHtml(org.pengerusi).toUpperCase()})</strong><br>
+            Pengerusi<br>
+            ${escapeHtml(org.namaTabung)}<br>
+            ${escapeHtml(namaMasjidSijil)}
           </div>
+
+          <p class="sijil-print-date">TARIKH : ${tarikhCetakan}</p>
         </div>
       `;
     }
@@ -2486,7 +2633,7 @@
       const id = document.getElementById("pilihAhliSijil").value;
       const ahli = semuaDataAhli.find((a) => a.id === id) || semuaDataAhli[0] || null;
       if (!ahli) return;
-      cetakDokumenRasmi(janaHtmlSijil(ahli));
+      cetakDokumenRasmi(janaHtmlSijil(ahli), true);
     });
 
     // =========================================================================
