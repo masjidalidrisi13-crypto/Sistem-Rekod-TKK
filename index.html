@@ -528,10 +528,11 @@
   <!-- Paparan Utama Sistem (Selepas Log Masuk) -->
   <div id="paparanSistem" class="hidden mx-auto max-w-[1400px] px-3 sm:px-6 py-4 sm:py-6">
     <!-- 1. BANNER HEADER ATAS (Merah Tua Gelap Pekat, sudut melengkung 24px) -->
-    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#3d0711] via-[#4a0915] to-[#2b040b] px-6 py-6 sm:px-9 sm:py-7 text-white shadow-xl">
-      <!-- Hiasan bulat lembut di latar -->
-      <div class="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-white/5"></div>
-      <div class="pointer-events-none absolute right-24 -bottom-16 h-40 w-40 rounded-full bg-amber-500/10"></div>
+    <header class="relative rounded-3xl bg-gradient-to-br from-[#3d0711] via-[#4a0915] to-[#2b040b] px-6 py-6 sm:px-9 sm:py-7 text-white shadow-xl">
+      <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+        <div class="absolute -right-12 -top-12 h-52 w-52 rounded-full bg-white/5"></div>
+        <div class="absolute right-24 -bottom-16 h-40 w-40 rounded-full bg-amber-500/10"></div>
+      </div>
 
       <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="min-w-0 flex-1">
