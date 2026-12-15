@@ -112,7 +112,7 @@
         </button>
       </div>
 
-      <form id="borangAhli" class="mt-5 space-y-4">
+      <form id="borangAhli" autocomplete="off" class="mt-5 space-y-4">
         <input type="hidden" id="ahliId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- NAMA -->
@@ -124,6 +124,7 @@
               type="text"
               id="nama"
               placeholder="Masukkan nama penuh"
+              autocomplete="off"
               required
               class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
             />
@@ -132,13 +133,14 @@
           <!-- NO K/P -->
           <div>
             <label for="noKp" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
-              No. K/P <span class="text-red-600">*</span>
+              No. K/P
             </label>
             <input
               type="text"
               id="noKp"
               placeholder="Masukkan no. kad pengenalan"
-              required
+              inputmode="numeric"
+              autocomplete="off"
               class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
             />
           </div>
@@ -153,6 +155,7 @@
                 type="text"
                 id="kampung"
                 placeholder="Pilih nama kampung"
+                autocomplete="off"
                 aria-haspopup="dialog"
                 aria-controls="modalPilihKampung"
                 aria-required="true"
@@ -181,6 +184,7 @@
                 type="text"
                 id="kampungManual"
                 placeholder="Masukkan nama kampung"
+                autocomplete="off"
                 class="w-full rounded-2xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-950 placeholder-rose-400 focus:border-[#3d0711] focus:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
               />
             </div>
@@ -195,6 +199,7 @@
               type="text"
               id="alamatRumah"
               placeholder="Masukkan alamat rumah"
+              autocomplete="off"
               required
               class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
             />
@@ -210,6 +215,7 @@
                 type="text"
                 id="kawasanPengutip"
                 placeholder="Pilih kawasan pengutip"
+                autocomplete="off"
                 aria-haspopup="dialog"
                 aria-controls="modalPilihKawasanPengutip"
                 aria-required="true"
@@ -238,6 +244,7 @@
                 type="text"
                 id="kawasanPengutipManual"
                 placeholder="Masukkan kawasan"
+                autocomplete="off"
                 class="w-full rounded-2xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-950 placeholder-rose-400 focus:border-[#3d0711] focus:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
               />
             </div>
@@ -252,6 +259,7 @@
               type="text"
               id="noKeahlian"
               placeholder="Masukkan no. keahlian"
+              autocomplete="off"
               required
               class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
             />
@@ -288,6 +296,7 @@
                 type="text"
                 id="catatanManual"
                 placeholder="Sila nyatakan catatan secara manual..."
+                autocomplete="off"
                 class="w-full rounded-2xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-950 placeholder-rose-400 focus:border-[#3d0711] focus:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
               />
             </div>
@@ -1830,6 +1839,7 @@
     const inputCatatan = document.getElementById("catatan");
     const bekasCatatanManual = document.getElementById("bekasCatatanManual");
     const inputCatatanManual = document.getElementById("catatanManual");
+    const inputNoKp = document.getElementById("noKp");
     const petunjukStatusKematian = document.getElementById("petunjukStatusKematian");
     const pilihanCatatanStandard = ["Aktif", "Tidak Aktif"];
     const inputKampungBorang = document.getElementById("kampung");
@@ -1846,6 +1856,32 @@
     const butangBukaPemilihKawasanPengutip = document.getElementById("butangBukaPemilihKawasanPengutip");
     const butangTutupPemilihKawasanPengutip = document.getElementById("butangTutupPemilihKawasanPengutip");
     const barisPilihanKawasanPengutip = document.getElementById("barisPilihanKawasanPengutip");
+
+    function kemasKiniFormatNoKp() {
+      const nilaiAsal = inputNoKp.value;
+      const posisiAsal = inputNoKp.selectionStart || 0;
+      const bilDigitSebelum = (nilaiAsal.slice(0, posisiAsal).match(/\d/g) || []).length;
+      const digit = nilaiAsal.replace(/\D/g, "").slice(0, 12);
+      let nilaiBerformat = digit;
+
+      if (digit.length > 8) {
+        nilaiBerformat = `${digit.slice(0, 6)}-${digit.slice(6, 8)}-${digit.slice(8)}`;
+      } else if (digit.length > 6) {
+        nilaiBerformat = `${digit.slice(0, 6)}-${digit.slice(6)}`;
+      }
+
+      inputNoKp.value = nilaiBerformat;
+      let posisiBaru = 0;
+      let digitDikira = 0;
+      while (posisiBaru < nilaiBerformat.length && digitDikira < bilDigitSebelum) {
+        if (/\d/.test(nilaiBerformat[posisiBaru])) digitDikira += 1;
+        posisiBaru += 1;
+      }
+      inputNoKp.setSelectionRange(posisiBaru, posisiBaru);
+    }
+
+    inputNoKp.addEventListener("input", kemasKiniFormatNoKp);
+
     const pilihanKampungBorang = [
       { nama: "Banggol Setol Pondok", kod: "BP" },
       { nama: "Banggol Setol Surau", kod: "BS" },
@@ -2149,7 +2185,8 @@
         document.getElementById("tajukModalAhli").textContent = "Kemaskini Rekod Ahli";
         document.getElementById("ahliId").value = ahli.id;
         document.getElementById("nama").value = ahli.nama || "";
-        document.getElementById("noKp").value = ahli.noKp || "";
+        inputNoKp.value = ahli.noKp || "";
+        kemasKiniFormatNoKp();
         tetapkanNilaiKampungBorang(ahli.kampung || "");
         document.getElementById("alamatRumah").value = ahli.alamatRumah || "";
         tetapkanNilaiKawasanPengutipBorang(ahli.kawasanPengutip || "");
@@ -2161,6 +2198,7 @@
         document.getElementById("tajukModalAhli").textContent = "Daftar Ahli Baharu";
         borangAhli.reset();
         document.getElementById("ahliId").value = "";
+        kemasKiniFormatNoKp();
         tetapkanNilaiKampungBorang("");
         tetapkanNilaiKawasanPengutipBorang("");
         tetapkanNilaiCatatanBorang("Aktif");
