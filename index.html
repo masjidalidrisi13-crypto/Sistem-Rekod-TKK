@@ -1408,10 +1408,8 @@
 
     function paparTetapanOrganisasiPadaUi() {
       const org = dapatkanTetapanOrganisasi();
-      const bannerNama = document.getElementById("bannerNamaMasjid");
       const sidebarNama = document.getElementById("sidebarNamaMasjid");
       const sidebarSub = document.getElementById("sidebarSubtajuk");
-      if (bannerNama) bannerNama.textContent = org.namaMasjid;
       if (sidebarNama) sidebarNama.textContent = org.namaMasjid.toUpperCase();
       if (sidebarSub) sidebarSub.textContent = org.namaTabung;
 
@@ -2623,7 +2621,7 @@
           : formatTarikhPaparan(ahli.tarikhKeahlian);
       const hariIni = new Date();
       const tarikhCetakan = `${String(hariIni.getDate()).padStart(2, "0")}/${String(hariIni.getMonth() + 1).padStart(2, "0")}/${hariIni.getFullYear()}`;
-      const namaMasjidSijil = org.namaMasjid.replace(/\s*-\s*/g, "-");
+      const namaMasjidSijil = org.namaMasjid.replace(/\s*-\s*/g, "- ");
 
       return `
         <div class="sijil-a4">
