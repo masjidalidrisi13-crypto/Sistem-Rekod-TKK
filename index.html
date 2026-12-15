@@ -2743,7 +2743,7 @@
 
           onAuthStateChanged(firebaseAuth, (user) => {
             if (user) {
-              masukKeSistem(user.email || "Pentadbir Firebase", "Cloud Firestore");
+              masukKeSistem(user.email || "Pentadbir Firebase");
               const q = query(collection(firebaseDb, "ahli_khairat"), orderBy("nama", "asc"));
               unsubscribeSnapshot = onSnapshot(q, (snap) => {
                 semuaDataAhli = snap.docs.map((d) => selarasRekodKematian({ id: d.id, ...d.data() }));
