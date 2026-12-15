@@ -292,39 +292,26 @@
   <datalist id="senaraiCadanganKampung"></datalist>
 
   <!-- Paparan Log Masuk Pentadbir / AJK -->
-  <main id="paparanLogMasuk" class="mx-auto max-w-md px-4 py-10 sm:py-16">
-    <div class="overflow-hidden rounded-3xl bg-white shadow-xl border border-slate-200">
-      <div class="bg-[#3d0711] px-6 py-7 text-white">
-        <span class="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-300">
+  <main id="paparanLogMasuk" class="mx-auto flex min-h-screen max-w-xl items-center justify-center px-4 py-8 sm:py-12">
+    <div class="w-full rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+      <header class="text-center">
+        <span class="inline-block rounded-full bg-rose-50 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#3d0711]">
           Tabung Khairat Kematian
         </span>
-        <h1 class="mt-3 text-xl sm:text-2xl font-extrabold tracking-tight uppercase leading-snug">
+        <h1 class="mt-4 text-2xl font-extrabold uppercase leading-snug tracking-tight text-[#3d0711] sm:text-3xl">
           MASJID AL - IDRISI<br />MUKIM BANGGOL SETOL
         </h1>
-        <p class="mt-1.5 text-xs text-rose-200">
+        <p class="mt-2 text-sm text-slate-600">
           Portal Pentadbiran &amp; Rekod Keahlian Khairat
         </p>
-      </div>
+      </header>
 
-      <div class="p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900">Log Masuk Pentadbir / AJK</h2>
-        <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Sila log masuk menggunakan e-mel pentadbir Firebase atau gunakan Mod Demo Tempatan untuk terus mengurus data.
-        </p>
-
-        <div
-          id="notisKonfigurasi"
-          class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 leading-relaxed"
-        >
-          <p class="font-bold">Mod Simpanan Tempatan / Demo Sedia Digunakan</p>
-          <p class="mt-1">
-            Masukkan sebarang e-mel dan kata laluan untuk log masuk segera. Konfigurasi Firebase juga boleh dikemas kini pada menu <span class="font-semibold">Tetapan</span>.
-          </p>
-        </div>
+      <section class="mt-6">
+        <h2 class="text-center text-xl font-bold text-slate-900">Log Masuk Pentadbir / AJK</h2>
 
         <form id="borangLogMasuk" class="mt-5 space-y-4">
           <div>
-            <label for="emelPentadbir" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+            <label for="emelPentadbir" class="mb-1.5 block text-sm font-semibold text-slate-700">
               Alamat E-mel Pentadbir
             </label>
             <input
@@ -332,43 +319,61 @@
               id="emelPentadbir"
               value="pentadbir@masjidalidrisi.my"
               placeholder="pentadbir@masjidalidrisi.my"
+              autocomplete="username"
               required
-              class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              class="w-full rounded-2xl border border-slate-300 px-5 py-3.5 text-base text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
             />
           </div>
 
           <div>
-            <label for="kataLaluanPentadbir" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+            <label for="kataLaluanPentadbir" class="mb-1.5 block text-sm font-semibold text-slate-700">
               Kata Laluan
             </label>
-            <input
-              type="password"
-              id="kataLaluanPentadbir"
-              value="admin1234"
-              placeholder="Masukkan kata laluan"
-              required
-              class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
-            />
+            <div class="relative">
+              <input
+                type="password"
+                id="kataLaluanPentadbir"
+                value="admin1234"
+                placeholder="Masukkan kata laluan"
+                autocomplete="current-password"
+                required
+                class="w-full rounded-2xl border border-slate-300 px-5 py-3.5 pr-14 text-base text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              />
+              <button
+                type="button"
+                id="butangLihatKataLaluan"
+                class="absolute inset-y-0 right-0 flex items-center px-5 text-slate-500 hover:text-[#3d0711] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3d0711]"
+                aria-label="Paparkan kata laluan"
+                aria-pressed="false"
+                title="Paparkan kata laluan"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path data-eye-open d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                  <circle data-eye-open cx="12" cy="12" r="2.8" />
+                  <path data-eye-closed class="hidden" d="m3 3 18 18M10.6 6.1A11 11 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-3.1 3.7M6.2 6.3C3.8 7.8 2.5 12 2.5 12s3.5 6 9.5 6c1 0 1.9-.2 2.7-.5" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            class="w-full rounded-full bg-[#3d0711] px-6 py-3 text-sm font-bold text-white hover:bg-[#540b18] active:scale-[0.99] transition shadow-md"
+            class="w-full rounded-2xl bg-[#3d0711] px-6 py-3.5 text-base font-bold text-white shadow-md transition hover:bg-[#540b18] active:scale-[0.99]"
           >
-            Log Masuk ke Sistem
+            Log Masuk
           </button>
 
           <button
             type="button"
-            id="butangLogMasukDemo"
-            class="w-full rounded-full border-2 border-[#3d0711] bg-rose-50 px-6 py-2.5 text-sm font-bold text-[#3d0711] hover:bg-rose-100 active:scale-[0.99] transition"
+            id="butangLupaKataLaluan"
+            class="mx-auto block text-sm font-semibold text-[#3d0711] underline underline-offset-2 hover:text-[#540b18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0711] disabled:cursor-wait disabled:opacity-60"
           >
-            Log Masuk Pantas (Mod Demo)
+            Lupa Kata Laluan?
           </button>
         </form>
 
-        <div id="mesejLogMasuk" class="mt-4 min-h-[20px] text-sm font-medium"></div>
-      </div>
+        <div id="mesejLogMasuk" class="mt-4 min-h-[20px] text-sm font-medium" role="status" aria-live="polite"></div>
+      </section>
     </div>
   </main>
 
@@ -968,6 +973,7 @@
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
       getAuth,
+      sendPasswordResetEmail,
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged
@@ -2177,6 +2183,69 @@
       document.getElementById("paparanLogMasuk").classList.remove("hidden");
     }
 
+    document.getElementById("butangLihatKataLaluan").addEventListener("click", (e) => {
+      const butang = e.currentTarget;
+      const input = document.getElementById("kataLaluanPentadbir");
+      const paparkanKataLaluan = input.type === "password";
+      const label = paparkanKataLaluan ? "Sembunyikan kata laluan" : "Paparkan kata laluan";
+
+      input.type = paparkanKataLaluan ? "text" : "password";
+      butang.setAttribute("aria-label", label);
+      butang.setAttribute("title", label);
+      butang.setAttribute("aria-pressed", String(paparkanKataLaluan));
+      butang.querySelectorAll("[data-eye-open]").forEach((ikon) => {
+        ikon.classList.toggle("hidden", paparkanKataLaluan);
+      });
+      butang.querySelector("[data-eye-closed]").classList.toggle("hidden", !paparkanKataLaluan);
+    });
+
+    document.getElementById("butangLupaKataLaluan").addEventListener("click", async (e) => {
+      const butang = e.currentTarget;
+      const inputEmel = document.getElementById("emelPentadbir");
+      const emel = inputEmel.value.trim();
+      const mesej = document.getElementById("mesejLogMasuk");
+
+      if (!emel) {
+        mesej.className = "mt-4 min-h-[20px] text-sm font-medium text-red-700";
+        mesej.textContent = "Masukkan alamat e-mel dahulu untuk meminta pautan tetapan semula.";
+        inputEmel.focus();
+        return;
+      }
+
+      inputEmel.value = emel;
+      if (!inputEmel.checkValidity()) {
+        mesej.className = "mt-4 min-h-[20px] text-sm font-medium text-red-700";
+        mesej.textContent = "Masukkan alamat e-mel yang sah.";
+        inputEmel.focus();
+        return;
+      }
+
+      if (!gunaFirebase || !firebaseAuth) {
+        mesej.className = "mt-4 min-h-[20px] text-sm font-medium text-red-700";
+        mesej.textContent = "Tetapan semula kata laluan memerlukan sambungan Firebase.";
+        return;
+      }
+
+      butang.disabled = true;
+      mesej.className = "mt-4 min-h-[20px] text-sm font-medium text-slate-600";
+      mesej.textContent = "Sedang menghantar pautan tetapan semula...";
+
+      try {
+        await sendPasswordResetEmail(firebaseAuth, emel);
+      } catch (err) {
+        if (err.code !== "auth/user-not-found") {
+          mesej.className = "mt-4 min-h-[20px] text-sm font-semibold text-red-700";
+          mesej.textContent = "Pautan tetapan semula tidak dapat dihantar: " + err.message;
+          butang.disabled = false;
+          return;
+        }
+      }
+
+      mesej.className = "mt-4 min-h-[20px] text-sm font-medium text-emerald-700";
+      mesej.textContent = "Jika alamat e-mel itu berdaftar, pautan tetapan semula telah dihantar. Semak peti masuk dan folder spam.";
+      butang.disabled = false;
+    });
+
     document.getElementById("borangLogMasuk").addEventListener("submit", async (e) => {
       e.preventDefault();
       const emel = document.getElementById("emelPentadbir").value.trim();
@@ -2198,11 +2267,6 @@
       }
 
       masukKeSistem(emel || "pentadbir@masjidalidrisi.my", "Mod Demo");
-    });
-
-    document.getElementById("butangLogMasukDemo").addEventListener("click", () => {
-      const emel = document.getElementById("emelPentadbir").value.trim() || "pentadbir@masjidalidrisi.my";
-      masukKeSistem(emel, "Mod Demo");
     });
 
     document.getElementById("butangLogKeluar").addEventListener("click", async () => {
@@ -2228,12 +2292,6 @@
           firebaseAuth = getAuth(app);
           firebaseDb = getFirestore(app);
           gunaFirebase = true;
-
-          const notis = document.getElementById("notisKonfigurasi");
-          if (notis) {
-            notis.className = "mt-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900 leading-relaxed";
-            notis.innerHTML = `<p class="font-bold">Sambungan Firebase Aktif (${escapeHtml(cfgFirebase.projectId)})</p><p class="mt-1">Sila log masuk menggunakan akaun pentadbir berdaftar.</p>`;
-          }
 
           onAuthStateChanged(firebaseAuth, (user) => {
             if (user) {
