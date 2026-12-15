@@ -36,6 +36,7 @@
       align-items: center;
       justify-content: center;
       gap: 8mm;
+      margin-top: 5mm;
     }
     .sijil-logo-row img {
       width: 32mm;
@@ -100,6 +101,10 @@
       width: 5mm;
       text-align: center;
     }
+    .sijil-data tr:not(:last-child) td:nth-child(2),
+    .sijil-data tr:not(:last-child) td:nth-child(3) {
+      transform: translateX(-42mm);
+    }
     .sijil-data .sijil-row-gap td {
       padding-top: 3mm;
     }
@@ -123,10 +128,9 @@
       border-bottom: 1px dotted #555555;
     }
     .sijil-print-date {
-      margin: auto 0 0;
-      padding-top: 12mm;
+      margin: 8mm 0 0 53%;
       color: #003b79;
-      text-align: right;
+      text-align: left;
       font-size: 9pt;
     }
     /* Tema Merah Tua Gelap Pekat (Deep Dark Maroon / Crimson) */
