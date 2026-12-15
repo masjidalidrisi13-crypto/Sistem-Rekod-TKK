@@ -669,17 +669,17 @@
         <div class="min-w-0 flex-1">
           <!-- Tajuk Utama & Nama Masjid dalam Satu Baris -->
           <div class="flex flex-wrap xl:flex-nowrap items-baseline gap-x-3 gap-y-1">
-            <h1 class="text-lg sm:text-xl xl:text-2xl font-extrabold tracking-tight text-amber-300 whitespace-nowrap">
+            <h1 class="text-xl sm:text-2xl xl:text-3xl font-extrabold tracking-tight text-amber-300 whitespace-nowrap">
               Sistem Tabung Khairat Kematian
             </h1>
             <span class="hidden sm:inline text-white/35 font-light text-xl">|</span>
-            <p id="bannerNamaMasjid" class="text-base sm:text-lg xl:text-xl font-bold tracking-tight text-white xl:truncate">
+            <p id="bannerNamaMasjid" class="text-lg sm:text-xl xl:text-2xl font-bold tracking-tight text-white xl:truncate">
               Masjid Al - Idrisi Mukim Banggol Setol
             </p>
           </div>
 
           <!-- Kapsul Tarikh Semasa -->
-          <div class="mt-3.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-white backdrop-blur-xs">
+          <div class="mt-3.5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm sm:text-base font-medium text-white backdrop-blur-xs">
             <svg class="h-4 w-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -702,7 +702,7 @@
               </svg>
               <span
                 id="lencanaNotifikasi"
-                class="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white ring-2 ring-[#3d0711]"
+                class="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white ring-2 ring-[#3d0711]"
               >
                 0
               </span>
@@ -714,10 +714,10 @@
               class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-3xl bg-white p-4 text-slate-800 shadow-2xl border border-slate-200 z-30"
             >
               <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#3d0711]">Ringkasan Notifikasi</span>
-                <span id="statusNotifikasiTag" class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-[#3d0711]">Terkini</span>
+                <span class="text-sm font-bold uppercase tracking-wider text-[#3d0711]">Ringkasan Notifikasi</span>
+                <span id="statusNotifikasiTag" class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-[#3d0711]">Terkini</span>
               </div>
-              <div id="senaraiNotifikasi" class="mt-3 space-y-2 text-xs text-slate-600 max-h-60 overflow-y-auto"></div>
+              <div id="senaraiNotifikasi" class="mt-3 space-y-2 text-sm text-slate-600 max-h-60 overflow-y-auto"></div>
             </div>
           </div>
 
@@ -725,7 +725,7 @@
           <button
             type="button"
             id="butangLogKeluar"
-            class="whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-white/20 transition"
+            class="whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm sm:text-base font-semibold text-white hover:bg-white/20 transition"
           >
             Log Keluar
           </button>
@@ -742,10 +742,10 @@
       <aside class="w-full lg:w-72 shrink-0 rounded-3xl bg-white p-4 shadow-sm border border-slate-200/80">
         <!-- Kad Mini Masjid di Bahagian Atas Sidebar -->
         <div class="rounded-2xl bg-[#3d0711] p-4 text-white shadow-inner">
-          <p id="sidebarNamaMasjid" class="text-xs font-extrabold uppercase tracking-wide leading-snug">
+          <p id="sidebarNamaMasjid" class="text-sm font-extrabold uppercase tracking-wide leading-snug">
             MASJID AL - IDRISI<br />MUKIM BANGGOL SETOL
           </p>
-          <p id="sidebarSubtajuk" class="mt-1 text-[11px] font-medium text-rose-200">
+          <p id="sidebarSubtajuk" class="mt-1 text-xs font-medium text-rose-200">
             Tabung Khairat Kematian
           </p>
         </div>
@@ -805,8 +805,8 @@
 
         <!-- Status Akaun Pentadbir -->
         <div class="mt-8 pt-3 border-t border-slate-100 px-2">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pentadbir Aktif</p>
-          <p id="infoPengguna" class="mt-0.5 truncate text-xs font-medium text-slate-600">pentadbir@masjidalidrisi.my</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pentadbir Aktif</p>
+          <p id="infoPengguna" class="mt-0.5 truncate text-sm font-medium text-slate-600">pentadbir@masjidalidrisi.my</p>
         </div>
       </aside>
 
@@ -839,10 +839,10 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <!-- Kad 1 -->
             <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200/80 border-l-[5px] border-l-[#3d0711]">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">JUMLAH KESELURUHAN AHLI</p>
+              <p class="text-sm font-bold uppercase tracking-wider text-slate-500">JUMLAH KESELURUHAN AHLI</p>
               <div class="mt-2 flex items-baseline gap-3">
                 <span id="statJumlahAhli" class="text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
-                <span id="statPecahanAktif" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                <span id="statPecahanAktif" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-bold text-emerald-800">
                   0 Aktif
                 </span>
               </div>
@@ -850,10 +850,10 @@
 
             <!-- Kad 2 -->
             <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200/80 border-l-[5px] border-l-[#3d0711]">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">REKOD KEMATIAN (KESELURUHAN)</p>
+              <p class="text-sm font-bold uppercase tracking-wider text-slate-500">REKOD KEMATIAN (KESELURUHAN)</p>
               <div class="mt-2 flex items-baseline gap-3">
                 <span id="statJumlahKematian" class="text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
-                <span id="statKematianTahunIni" class="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-[#3d0711]">
+                <span id="statKematianTahunIni" class="rounded-full bg-rose-100 px-2.5 py-0.5 text-sm font-bold text-[#3d0711]">
                   0 Tahun Ini
                 </span>
               </div>
@@ -861,7 +861,7 @@
 
             <!-- Kad 3 -->
             <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200/80 border-l-[5px] border-l-[#3d0711]">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">KAMPUNG TERTINGGI</p>
+              <p class="text-sm font-bold uppercase tracking-wider text-slate-500">KAMPUNG TERTINGGI</p>
               <div class="mt-2">
                 <span id="statKampungTertinggi" class="text-2xl sm:text-3xl font-extrabold text-slate-900">-</span>
               </div>
@@ -875,7 +875,7 @@
                 <svg class="h-5 w-5 text-[#3d0711]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
-                <h3 class="text-base font-bold text-slate-800">Taburan Ahli Mengikut Kampung</h3>
+                <h3 class="text-lg font-bold text-slate-800">Taburan Ahli Mengikut Kampung</h3>
               </div>
 
               <!-- Togol Mod Carta: Ahli vs Kematian -->
@@ -883,14 +883,14 @@
                 <button
                   type="button"
                   id="butangCartaAhli"
-                  class="rounded-full bg-[#3d0711] px-3.5 py-1 text-xs font-bold text-white transition"
+                  class="rounded-full bg-[#3d0711] px-3.5 py-1 text-sm font-bold text-white transition"
                 >
                   Semua Ahli
                 </button>
                 <button
                   type="button"
                   id="butangCartaKematian"
-                  class="rounded-full px-3.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+                  class="rounded-full px-3.5 py-1 text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
                 >
                   Rekod Kematian
                 </button>
@@ -1046,7 +1046,7 @@
           <div id="bekasJadualRekod" class="overflow-x-auto rounded-3xl bg-white shadow-sm border border-slate-200/80">
             <table class="w-full border-collapse text-left">
               <thead>
-                <tr class="bg-[#3d0711] text-white text-[10px] font-bold uppercase tracking-wider">
+                <tr class="bg-[#3d0711] text-white text-xs font-bold uppercase tracking-wider">
                   <th class="py-3.5 px-3 text-center whitespace-nowrap border-r border-white/10">BIL</th>
                   <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">NAMA</th>
                   <th class="py-3.5 px-4 whitespace-nowrap border-r border-white/10">NO K/P</th>
@@ -1060,7 +1060,7 @@
                   <th class="py-3.5 px-4 text-center whitespace-nowrap">TINDAKAN</th>
                 </tr>
               </thead>
-              <tbody id="senaraiAhli" class="divide-y divide-slate-200 text-[10px] text-slate-700">
+              <tbody id="senaraiAhli" class="divide-y divide-slate-200 text-xs text-slate-700">
                 <tr>
                   <td colspan="11" class="py-8 px-4 text-center text-slate-500">Memuatkan data...</td>
                 </tr>
@@ -1511,7 +1511,7 @@
             (r) => `
             <div class="rounded-2xl bg-rose-50/70 p-2.5 border border-rose-100">
               <p class="font-bold text-[#3d0711]">${escapeHtml(r.nama)}</p>
-              <p class="text-[11px] text-slate-600 mt-0.5">Kg. ${escapeHtml(r.kampung || "-")} • Tarikh: ${formatTarikhPaparan(r.tarikhMeninggal)}</p>
+              <p class="text-sm text-slate-600 mt-0.5">Kg. ${escapeHtml(r.kampung || "-")} • Tarikh: ${formatTarikhPaparan(r.tarikhMeninggal)}</p>
             </div>
           `
           )
@@ -1570,10 +1570,10 @@
       }
 
       const maks = Math.max(...data.map((d) => d[1]), 1);
-      const lebarBar = 44;
-      const jarakBar = 28;
+      const lebarBar = 52;
+      const jarakBar = 32;
       const lebarSvg = Math.max(640, data.length * (lebarBar + jarakBar) + 80);
-      const tinggiCarta = 210;
+      const tinggiCarta = 240;
 
       const barsSvg = data
         .map(([kg, nilai], idx) => {
@@ -1584,15 +1584,15 @@
           return `
             <g>
               <rect x="${x}" y="${y}" width="${lebarBar}" height="${tinggiBar}" rx="10" fill="#3d0711" />
-              <text x="${x + lebarBar / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#3d0711">${nilai}</text>
-              <text x="${x + lebarBar / 2}" y="${tinggiCarta + 18}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">${escapeHtml(labelPendek)}</text>
+              <text x="${x + lebarBar / 2}" y="${y - 6}" text-anchor="middle" font-size="14" font-weight="700" fill="#3d0711">${nilai}</text>
+              <text x="${x + lebarBar / 2}" y="${tinggiCarta + 18}" text-anchor="middle" font-size="14" font-weight="600" fill="#475569">${escapeHtml(labelPendek)}</text>
             </g>
           `;
         })
         .join("");
 
       bekas.innerHTML = `
-        <svg viewBox="0 0 ${lebarSvg} ${tinggiCarta + 36}" class="w-full min-w-[600px] h-64">
+        <svg viewBox="0 0 ${lebarSvg} ${tinggiCarta + 36}" class="w-full min-w-[600px] h-72">
           <line x1="32" y1="${tinggiCarta}" x2="${lebarSvg - 16}" y2="${tinggiCarta}" stroke="#cbd5e1" stroke-width="1.5" />
           ${barsSvg}
         </svg>
@@ -1603,15 +1603,15 @@
       const cat = (rekod.catatan || "Aktif").trim();
       const rendah = cat.toLowerCase();
       if (adalahRekodMeninggal(rekod) || rendah.includes("meninggal")) {
-        return `<span class="inline-block rounded-full bg-rose-100 px-3 py-1 text-[10px] font-bold text-[#3d0711]">Meninggal Dunia</span>`;
+        return `<span class="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-[#3d0711]">Meninggal Dunia</span>`;
       }
       if (rendah === "aktif") {
-        return `<span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-800">Aktif</span>`;
+        return `<span class="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Aktif</span>`;
       }
       if (rendah.includes("tunggak")) {
-        return `<span class="inline-block rounded-full bg-amber-100 px-3 py-1 text-[10px] font-bold text-amber-800">${escapeHtml(cat)}</span>`;
+        return `<span class="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">${escapeHtml(cat)}</span>`;
       }
-      return `<span class="inline-block rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-700">${escapeHtml(cat)}</span>`;
+      return `<span class="inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">${escapeHtml(cat)}</span>`;
     }
 
     function renderJadualRekod() {
@@ -1662,7 +1662,7 @@
           <tr class="hover:bg-rose-50/40 transition">
             <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
             <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(a.nama)}</td>
-            <td class="py-3 px-4 whitespace-nowrap font-mono text-[10px]">${escapeHtml(a.noKp)}</td>
+            <td class="py-3 px-4 whitespace-nowrap font-mono text-xs">${escapeHtml(a.noKp)}</td>
             <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(a.kampung)}</td>
             <td class="py-3 px-4 min-w-[200px]">${escapeHtml(a.alamatRumah)}</td>
             <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(a.kawasanPengutip)}</td>
@@ -1678,7 +1678,7 @@
                   type="button"
                   data-tindakan="edit"
                   data-id="${escapeHtml(a.id)}"
-                  class="rounded-full bg-amber-500 px-3.5 py-1 text-[10px] font-bold text-white hover:bg-amber-600 transition"
+                  class="rounded-full bg-amber-500 px-3.5 py-1 text-xs font-bold text-white hover:bg-amber-600 transition"
                 >
                   Edit
                 </button>
@@ -1686,7 +1686,7 @@
                   type="button"
                   data-tindakan="padam"
                   data-id="${escapeHtml(a.id)}"
-                  class="rounded-full bg-red-700 px-3.5 py-1 text-[10px] font-bold text-white hover:bg-red-800 transition"
+                  class="rounded-full bg-red-700 px-3.5 py-1 text-xs font-bold text-white hover:bg-red-800 transition"
                 >
                   Padam
                 </button>
@@ -1740,7 +1740,7 @@
                 <td class="py-2.5 px-3 text-slate-500">${i + 1}</td>
                 <td class="py-2.5 px-3 font-bold text-[#3d0711]">${escapeHtml(a.noKeahlian)}</td>
                 <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(a.nama)}</td>
-                <td class="py-2.5 px-3 font-mono text-[10px]">${escapeHtml(a.noKp)}</td>
+                <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(a.noKp)}</td>
                 <td class="py-2.5 px-3">${escapeHtml(a.kawasanPengutip)}</td>
                 <td class="py-2.5 px-3">${lencanaCatatanHtml(a)}</td>
               </tr>
@@ -1764,7 +1764,7 @@
                 </span>
               </div>
               <div class="mt-3 overflow-x-auto">
-                <table class="w-full text-left text-[10px]">
+                <table class="w-full text-left text-xs">
                   <thead>
                     <tr class="text-slate-500 font-bold">
                       <th class="py-2 px-3">Bil</th>
@@ -1823,7 +1823,7 @@
           }"
         >
           <span>Semua Kampung</span>
-          <span class="rounded-full px-2 py-0.5 text-[11px] ${
+          <span class="rounded-full px-2 py-0.5 text-xs ${
             kampungDipilihDropdown === "SEMUA" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
           }">${semuaDataAhli.length}</span>
         </button>
@@ -1843,7 +1843,7 @@
               }"
             >
               <span class="truncate pr-2">Kampung ${escapeHtml(kg)}</span>
-              <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${
                 aktif ? "bg-white/20 text-white" : "bg-rose-50 text-[#3d0711]"
               }">${bil}</span>
             </button>
