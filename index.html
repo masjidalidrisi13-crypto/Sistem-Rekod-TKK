@@ -713,7 +713,7 @@
             <button
               type="button"
               id="butangLoceng"
-              aria-label="Notifikasi Kematian & Rekod"
+              aria-label="Notifikasi pendaftaran ahli baharu"
               class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-amber-300 hover:bg-white/20 transition"
             >
               <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
@@ -1272,6 +1272,10 @@
               <input type="file" id="failImportJson" accept=".json,application/json" class="hidden" />
             </div>
           </div>
+
+          <p class="inline-flex items-center rounded-2xl border border-orange-300 bg-orange-50/70 px-4 py-2 text-[9px] font-medium text-orange-800">
+            Sistem Rekod Tabung Khairat Kematian © Asri 2026
+          </p>
         </section>
       </main>
     </div>
@@ -1360,6 +1364,13 @@
         return `${bahagian[2]}/${bahagian[1]}/${bahagian[0]}`;
       }
       return tarikhIso;
+    }
+
+    function dapatkanTarikhDaftar(rekod) {
+      const nilai = rekod?.tarikhDaftar;
+      if (!nilai) return null;
+      const tarikh = typeof nilai.toDate === "function" ? nilai.toDate() : new Date(nilai);
+      return Number.isNaN(tarikh.getTime()) ? null : tarikh;
     }
 
     function selarasRekodKematian(rekod) {
@@ -1504,6 +1515,7 @@
         } else {
           await addDoc(collection(firebaseDb, "ahli_khairat"), {
             ...rekodBersih,
+            tarikhDaftar: serverTimestamp(),
             tarikhKemaskini: serverTimestamp()
           });
         }
@@ -1520,6 +1532,7 @@
       } else {
         senarai.push({
           id: "lokal-" + Date.now(),
+          tarikhDaftar: new Date().toISOString(),
           ...rekodBersih
         });
       }
@@ -1561,18 +1574,30 @@
       document.getElementById("statKampungTertinggi").textContent =
         susunKg.length > 0 ? `${susunKg[0][0]} (${susunKg[0][1]})` : "-";
 
-      // Lencana & panel loceng notifikasi
-      document.getElementById("lencanaNotifikasi").textContent = rekodMati.length;
+      // Lencana & panel loceng notifikasi: pendaftaran ahli baharu hari ini sahaja.
+      const hariIni = new Date();
+      const rekodDaftarHariIni = semuaDataAhli
+        .filter((a) => !adalahRekodMeninggal(a))
+        .map((rekod) => ({ rekod, tarikhDaftar: dapatkanTarikhDaftar(rekod) }))
+        .filter(({ tarikhDaftar }) =>
+          tarikhDaftar &&
+          tarikhDaftar.getFullYear() === hariIni.getFullYear() &&
+          tarikhDaftar.getMonth() === hariIni.getMonth() &&
+          tarikhDaftar.getDate() === hariIni.getDate()
+        )
+        .sort((a, b) => b.tarikhDaftar.getTime() - a.tarikhDaftar.getTime());
+
+      document.getElementById("lencanaNotifikasi").textContent = rekodDaftarHariIni.length;
       const senaraiNotif = document.getElementById("senaraiNotifikasi");
-      if (rekodMati.length === 0) {
-        senaraiNotif.innerHTML = `<p class="text-slate-500 py-2">Tiada rekod kematian direkodkan buat masa ini.</p>`;
+      if (rekodDaftarHariIni.length === 0) {
+        senaraiNotif.innerHTML = `<p class="text-slate-500 py-2">Tiada ahli baharu didaftarkan hari ini.</p>`;
       } else {
-        senaraiNotif.innerHTML = rekodMati
-          .map(
-            (r) => `
-            <div class="rounded-2xl bg-rose-50/70 p-2.5 border border-rose-100">
-              <p class="font-bold text-[#3d0711]">${escapeHtml(r.nama)}</p>
-              <p class="text-sm text-slate-600 mt-0.5">Kg. ${escapeHtml(r.kampung || "-")} • Tarikh: ${formatTarikhPaparan(r.tarikhMeninggal)}</p>
+        senaraiNotif.innerHTML = rekodDaftarHariIni
+          .map(({ rekod, tarikhDaftar }) => `
+            <div class="rounded-2xl bg-emerald-50/70 p-2.5 border border-emerald-100">
+              <p class="font-bold text-[#3d0711]">${escapeHtml(rekod.nama)}</p>
+              <p class="text-sm text-slate-600 mt-0.5">${escapeHtml(rekod.noKeahlian || "-")} • Kg. ${escapeHtml(rekod.kampung || "-")}</p>
+              <p class="text-xs text-slate-500 mt-1">Didaftar hari ini, ${escapeHtml(tarikhDaftar.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" }))}</p>
             </div>
           `
           )
@@ -1984,6 +2009,7 @@
       e.stopPropagation();
       menuDropdownKategoriKampung.classList.add("hidden");
       menuDropdownCetak.classList.add("hidden");
+      kemasKiniStatistikDanNotifikasi();
       panelNotifikasi.classList.toggle("hidden");
     });
 
@@ -2967,13 +2993,17 @@
     });
 
     document.getElementById("butangEksportJson").addEventListener("click", () => {
-      muatTurunFail("sandaran-tkk-masjid-al-idrisi.json", JSON.stringify(semuaDataAhli, null, 2), "application/json");
+      const rekodSandaran = semuaDataAhli.map((rekod) => {
+        const tarikhDaftar = dapatkanTarikhDaftar(rekod);
+        return tarikhDaftar ? { ...rekod, tarikhDaftar: tarikhDaftar.toISOString() } : rekod;
+      });
+      muatTurunFail("sandaran-tkk-masjid-al-idrisi.json", JSON.stringify(rekodSandaran, null, 2), "application/json");
       paparMesejGlobal("Fail sandaran JSON berjaya dimuat turun.");
     });
 
     const medanRekodImportJson = [
       "nama", "noKp", "kampung", "alamatRumah", "noTelefon",
-      "kawasanPengutip", "noKeahlian", "tarikhKeahlian", "catatan", "tarikhMeninggal"
+      "kawasanPengutip", "noKeahlian", "tarikhKeahlian", "catatan", "tarikhMeninggal", "tarikhDaftar"
     ];
 
     function sediakanRekodImportJson(rekod, indeks) {
