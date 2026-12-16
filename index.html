@@ -1742,7 +1742,10 @@
           ?? pilihanKampungBorang.length;
         const susunanB = susunanKampungMengikutNama.get(String(b.kampung || "").trim().toLowerCase())
           ?? pilihanKampungBorang.length;
+        const nomborA = Number(String(a.noKeahlian || "").match(/(\d+)\s*$/)?.[1] || Number.MAX_SAFE_INTEGER);
+        const nomborB = Number(String(b.noKeahlian || "").match(/(\d+)\s*$/)?.[1] || Number.MAX_SAFE_INTEGER);
         return susunanA - susunanB ||
+          nomborA - nomborB ||
           String(a.nama || "").localeCompare(String(b.nama || ""), "ms", { sensitivity: "base" });
       });
 
