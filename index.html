@@ -152,7 +152,7 @@
     /* Gaya cetakan bersih untuk Laporan & Sijil TKK */
     @media print {
       @page {
-        size: A4 portrait;
+        size: A4 landscape;
         margin: 0;
       }
       body > :not(#kawasanCetakanRasmi) {
@@ -753,7 +753,12 @@
     </header>
 
     <!-- Pemberitahuan Status Operasi Global -->
-    <div id="mesejGlobal" class="hidden mt-4 rounded-full bg-emerald-50 border border-emerald-200 px-5 py-2.5 text-sm font-medium text-emerald-800 shadow-xs"></div>
+    <div
+      id="mesejGlobal"
+      class="hidden pointer-events-none fixed left-1/2 top-4 z-[100] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-transparent bg-transparent px-3 py-2 text-center text-[9px] font-medium text-emerald-800 shadow-none"
+      role="status"
+      aria-live="polite"
+    ></div>
 
     <!-- 2. SUSUN ATUR UTAMA: SIDEBAR KIRI + KANDUNGAN KANAN -->
     <div class="mt-6 flex flex-col lg:mt-0 lg:p-[25px] lg:pt-6">
@@ -1371,10 +1376,11 @@
     function paparMesejGlobal(teks, jenis = "berjaya") {
       const el = document.getElementById("mesejGlobal");
       if (!el) return;
-      el.className =
-        jenis === "ralat"
-          ? "mt-4 rounded-full bg-red-50 border border-red-200 px-5 py-2.5 text-sm font-medium text-red-800 shadow-xs"
-          : "mt-4 rounded-full bg-emerald-50 border border-emerald-200 px-5 py-2.5 text-sm font-medium text-emerald-800 shadow-xs";
+      const ralat = jenis === "ralat";
+      el.classList.toggle("text-red-800", ralat);
+      el.classList.toggle("text-emerald-800", !ralat);
+      el.setAttribute("role", ralat ? "alert" : "status");
+      el.setAttribute("aria-live", ralat ? "assertive" : "polite");
       el.textContent = teks;
       el.classList.remove("hidden");
       clearTimeout(el._timer);
@@ -2644,6 +2650,12 @@
     function cetakDokumenRasmi(htmlKandungan, cetakanA4 = false) {
       const bekasCetak = document.getElementById("kawasanCetakanRasmi");
       if (!bekasCetak) return;
+      let gayaCetakanSijil = null;
+      if (cetakanA4) {
+        gayaCetakanSijil = document.createElement("style");
+        gayaCetakanSijil.textContent = "@media print { @page { size: A4 portrait; margin: 0; } }";
+        document.head.appendChild(gayaCetakanSijil);
+      }
       bekasCetak.innerHTML = htmlKandungan;
       bekasCetak.classList.toggle("cetak-a4", cetakanA4);
       bekasCetak.classList.remove("hidden");
@@ -2651,6 +2663,7 @@
       setTimeout(() => {
         bekasCetak.classList.add("hidden");
         bekasCetak.classList.remove("cetak-a4");
+        if (gayaCetakanSijil) gayaCetakanSijil.remove();
       }, 300);
     }
 
