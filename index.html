@@ -149,6 +149,15 @@
     .border-maroon-dark {
       border-color: #3d0711;
     }
+    @media (max-width: 639px) {
+      #panelNotifikasi {
+        position: fixed;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        margin-top: 0;
+      }
+    }
     /* Gaya cetakan bersih untuk Laporan & Sijil TKK */
     @media print {
       @page {
@@ -686,7 +695,7 @@
         <div class="min-w-0 flex-1">
           <!-- Tajuk Utama & Nama Masjid dalam Satu Baris -->
           <div class="flex flex-wrap xl:flex-nowrap items-baseline gap-x-3 gap-y-1">
-            <h1 class="text-xl sm:text-2xl xl:text-3xl font-extrabold tracking-tight text-amber-300 whitespace-nowrap">
+            <h1 class="text-xl sm:text-2xl xl:text-3xl font-extrabold tracking-tight text-amber-300 whitespace-normal sm:whitespace-nowrap">
               Sistem Tabung Khairat Kematian
             </h1>
             <span class="hidden sm:inline text-white/35 font-light text-xl">|</span>
@@ -705,7 +714,7 @@
         </div>
 
         <!-- Kanan Atas Banner: Notifikasi Loceng & Kapsul Log Keluar (Satu Baris) -->
-        <div class="flex items-center gap-3 shrink-0 self-end lg:self-center">
+        <div class="flex w-full items-center justify-end gap-3 self-stretch lg:w-auto lg:shrink-0 lg:self-center">
           <!-- Butang Loceng Notifikasi -->
           <div class="relative">
             <button
@@ -2022,6 +2031,14 @@
       menuDropdownKategoriKampung.classList.add("hidden");
       menuDropdownCetak.classList.add("hidden");
       kemasKiniStatistikDanNotifikasi();
+      if (window.matchMedia("(max-width: 639px)").matches) {
+        if (panelNotifikasi.classList.contains("hidden")) {
+          const kedudukanLoceng = e.currentTarget.getBoundingClientRect();
+          panelNotifikasi.style.top = `${kedudukanLoceng.bottom + 8}px`;
+        }
+      } else {
+        panelNotifikasi.style.removeProperty("top");
+      }
       panelNotifikasi.classList.toggle("hidden");
     });
 
