@@ -407,10 +407,11 @@
             <input
               type="text"
               id="noKeahlian"
-              placeholder="Masukkan no. keahlia  n"
+              placeholder="Dijana selepas kampung dipilih"
               autocomplete="off"
+              readonly
               required
-              class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
             />
           </div>
 
@@ -1305,6 +1306,10 @@
     let firebaseAuth = null;
     let firebaseDb = null;
     let unsubscribeSnapshot = null;
+    let migrasiNoAhliFirebaseBerjalan = false;
+    let dataFirebaseSedia = false;
+    let noAhliSemasaSedia = true;
+    const noAhliDipesanSementara = new Set();
     let idRekodUntukPadam = null;
 
     // =========================================================================
@@ -1410,26 +1415,41 @@
     // PENGURUSAN DATA (TEMPATAN & FIREBASE FIRESTORE)
     // =========================================================================
     function muatDataTempatan() {
+      let selaras;
       try {
         const mentah = localStorage.getItem(KUNCI_DATA_TEMPATAN);
         if (!mentah) {
           localStorage.setItem(KUNCI_DATA_TEMPATAN, "[]");
+          noAhliSemasaSedia = true;
           return [];
         }
         const senarai = JSON.parse(mentah);
-        if (!Array.isArray(senarai)) return [];
-        const selaras = senarai
+        if (!Array.isArray(senarai)) {
+          noAhliSemasaSedia = true;
+          return [];
+        }
+        selaras = senarai
           .filter((rekod) => !/^demo-\d+$/.test(String(rekod?.id || "")))
           .map(selarasRekodKematian);
-        localStorage.setItem(KUNCI_DATA_TEMPATAN, JSON.stringify(selaras));
-        return selaras;
       } catch {
+        noAhliSemasaSedia = true;
         return [];
+      }
+
+      try {
+        const dikemasKini = kemasKiniNomborAhliLama(selaras);
+        localStorage.setItem(KUNCI_DATA_TEMPATAN, JSON.stringify(dikemasKini));
+        noAhliSemasaSedia = true;
+        return dikemasKini;
+      } catch (err) {
+        noAhliSemasaSedia = false;
+        paparMesejGlobal("Gagal menukar No. Ahli rekod lama: " + err.message, "ralat");
+        return selaras;
       }
     }
 
     function simpanDataTempatan(senarai) {
-      const selaras = senarai.map(selarasRekodKematian);
+      const selaras = kemasKiniNomborAhliLama(senarai.map(selarasRekodKematian));
       localStorage.setItem(KUNCI_DATA_TEMPATAN, JSON.stringify(selaras));
       semuaDataAhli = selaras;
       segarSemuaPaparan();
@@ -1449,6 +1469,7 @@
             tarikhKemaskini: serverTimestamp()
           });
         }
+        noAhliDipesanSementara.add(rekodBersih.noKeahlian);
         return;
       }
 
@@ -2058,6 +2079,101 @@
       { nama: "Lain - lain", kod: "LL" }
     ];
     const pilihanKawasanPengutipBorang = pilihanKampungBorang.map(({ nama }) => nama);
+    const nomborAhliSeterusnyaMengikutKod = {
+      AL: 110,
+      MK: 23,
+      LY: 51,
+      BP: 139,
+      BS: 101,
+      CN: 47,
+      LP: 74,
+      PJ: 112,
+      MB: 49,
+      GE: 77,
+      BK: 64,
+      BR: 44,
+      KH: 33,
+      KL: 88,
+      KD: 62,
+      TS: 4,
+      LL: 1
+    };
+
+    function dapatkanKodKampung(kampung) {
+      const nama = String(kampung || "").trim().toLowerCase();
+      const pilihan = pilihanKampungBorang.find((item) => item.nama.toLowerCase() === nama);
+      return pilihan ? pilihan.kod : "LL";
+    }
+
+    function dapatkanNomborAhliSeterusnya(kampung, idDikecualikan = "") {
+      const kod = dapatkanKodKampung(kampung);
+      const corakNoAhli = new RegExp(`^${kod}\\s+(\\d+)$`, "i");
+      const nomborTertinggi = semuaDataAhli.reduce((tertinggi, rekod) => {
+        if (rekod.id === idDikecualikan) return tertinggi;
+        const padanan = String(rekod.noKeahlian || "").trim().match(corakNoAhli);
+        return padanan ? Math.max(tertinggi, Number(padanan[1])) : tertinggi;
+      }, 0);
+      const nomborTertinggiDipesan = Array.from(noAhliDipesanSementara).reduce((tertinggi, noAhli) => {
+        const padanan = noAhli.match(corakNoAhli);
+        return padanan ? Math.max(tertinggi, Number(padanan[1])) : tertinggi;
+      }, 0);
+      const nomborMula = nomborAhliSeterusnyaMengikutKod[kod] || 1;
+      const nomborSeterusnya = Math.max(
+        nomborMula,
+        nomborTertinggi + 1,
+        nomborTertinggiDipesan + 1
+      );
+      return `${kod} ${nomborSeterusnya}`;
+    }
+
+    function kemasKiniNomborAhliLama(senarai) {
+      const hasil = senarai.map((rekod) => ({ ...rekod }));
+      const nomborDigunakan = new Map();
+      const rekodLamaMengikutKod = new Map();
+
+      hasil.forEach((rekod, indeks) => {
+        const kod = dapatkanKodKampung(rekod.kampung);
+        const padanan = String(rekod.noKeahlian || "").trim().match(/^([A-Z]{2})\s+(\d+)$/i);
+        if (padanan && padanan[1].toUpperCase() === kod && Number(padanan[2]) > 0) {
+          if (!nomborDigunakan.has(kod)) nomborDigunakan.set(kod, new Set());
+          nomborDigunakan.get(kod).add(Number(padanan[2]));
+          return;
+        }
+
+        if (!rekodLamaMengikutKod.has(kod)) rekodLamaMengikutKod.set(kod, []);
+        rekodLamaMengikutKod.get(kod).push({ rekod, indeks });
+      });
+
+      for (const [kod, kumpulan] of rekodLamaMengikutKod) {
+        kumpulan.sort((a, b) =>
+          String(a.rekod.tarikhKeahlian || "").localeCompare(String(b.rekod.tarikhKeahlian || "")) ||
+          String(a.rekod.nama || "").localeCompare(String(b.rekod.nama || "")) ||
+          String(a.rekod.id || "").localeCompare(String(b.rekod.id || ""))
+        );
+
+        const sudahDigunakan = nomborDigunakan.get(kod) || new Set();
+        const nomborSeterusnya = nomborAhliSeterusnyaMengikutKod[kod] || 1;
+        const nomborBolehGuna = [];
+        let nomborCalon = nomborSeterusnya - 1;
+        while (nomborBolehGuna.length < kumpulan.length && nomborCalon > 0) {
+          if (!sudahDigunakan.has(nomborCalon)) nomborBolehGuna.push(nomborCalon);
+          nomborCalon -= 1;
+        }
+
+        if (nomborBolehGuna.length < kumpulan.length) {
+          throw new Error(
+            `Rekod lama berkod ${kod} tidak muat sebelum nombor seterusnya ${kod} ${nomborSeterusnya}. Semak nombor rasmi kampung ini.`
+          );
+        }
+
+        nomborBolehGuna.reverse();
+        kumpulan.forEach(({ indeks }, kedudukan) => {
+          hasil[indeks].noKeahlian = `${kod} ${nomborBolehGuna[kedudukan]}`;
+        });
+      }
+
+      return hasil;
+    }
 
     function kemasKiniPaparanKampungManual() {
       const adalahLain = inputKampungBorang.value === "Lain - lain";
@@ -2091,6 +2207,31 @@
         ? inputKampungManual.value.trim()
         : inputKampungBorang.value.trim();
     }
+
+    function kemasKiniNoKeahlianBorang() {
+      const noKeahlian = document.getElementById("noKeahlian");
+      const idSediaAda = document.getElementById("ahliId").value.trim();
+      const kampung = dapatkanNilaiKampungBorang() ||
+        (inputKampungBorang.value === "Lain - lain" ? "Lain - lain" : "");
+
+      if (!kampung) {
+        noKeahlian.value = "";
+        return;
+      }
+
+      const rekodAsal = semuaDataAhli.find((rekod) => rekod.id === idSediaAda);
+      if (
+        rekodAsal &&
+        String(rekodAsal.kampung || "").trim().toLowerCase() === kampung.toLowerCase()
+      ) {
+        noKeahlian.value = rekodAsal.noKeahlian || "";
+        return;
+      }
+
+      noKeahlian.value = dapatkanNomborAhliSeterusnya(kampung, idSediaAda);
+    }
+
+    inputKampungManual.addEventListener("input", kemasKiniNoKeahlianBorang);
 
     function kemasKiniPaparanKawasanPengutipManual() {
       const adalahLain = inputKawasanPengutipBorang.value === "Lain - lain";
@@ -2195,6 +2336,7 @@
       }
       kemasKiniPaparanKampungManual();
       document.getElementById("mesejBorangModal").textContent = "";
+      kemasKiniNoKeahlianBorang();
       tutupModalPilihKampung(kampungDipilih === "Lain - lain");
     });
 
@@ -2361,8 +2503,7 @@
         tetapkanNilaiKampungBorang("");
         tetapkanNilaiKawasanPengutipBorang("");
         tetapkanNilaiCatatanBorang("Aktif");
-        const bilSeterusnya = String(semuaDataAhli.length + 1).padStart(3, "0");
-        document.getElementById("noKeahlian").value = `TKK-${bilSeterusnya}`;
+        kemasKiniNoKeahlianBorang();
       }
 
       modalBorangAhli.classList.remove("hidden");
@@ -2381,6 +2522,13 @@
 
     borangAhli.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!noAhliSemasaSedia || (gunaFirebase && !dataFirebaseSedia)) {
+        const mesej = document.getElementById("mesejBorangModal");
+        mesej.className = "min-h-[20px] text-sm font-medium text-red-700";
+        mesej.textContent = "Rekod ahli masih dimuatkan atau No. Ahli belum diselaraskan. Sila tunggu seketika dan cuba semula.";
+        return;
+      }
+
       const kampungUntukSimpan = dapatkanNilaiKampungBorang();
       if (!kampungUntukSimpan) {
         const mesej = document.getElementById("mesejBorangModal");
@@ -2409,6 +2557,7 @@
         return;
       }
 
+      kemasKiniNoKeahlianBorang();
       const idSedia = document.getElementById("ahliId").value.trim();
       const payload = {
         nama: document.getElementById("nama").value.trim(),
@@ -3006,13 +3155,60 @@
 
           onAuthStateChanged(firebaseAuth, (user) => {
             if (user) {
+              dataFirebaseSedia = false;
+              noAhliSemasaSedia = false;
               masukKeSistem(user.email || "Pentadbir Firebase");
               const q = query(collection(firebaseDb, "ahli_khairat"), orderBy("nama", "asc"));
-              unsubscribeSnapshot = onSnapshot(q, (snap) => {
-                semuaDataAhli = snap.docs.map((d) => selarasRekodKematian({ id: d.id, ...d.data() }));
-                segarSemuaPaparan();
+              unsubscribeSnapshot = onSnapshot(q, async (snap) => {
+                if (migrasiNoAhliFirebaseBerjalan) return;
+                const rekodAsal = snap.docs.map((d) => selarasRekodKematian({ id: d.id, ...d.data() }));
+                rekodAsal.forEach((rekod) => noAhliDipesanSementara.delete(rekod.noKeahlian));
+                try {
+                  const rekodDikemasKini = kemasKiniNomborAhliLama(rekodAsal);
+                  const rekodPerluDisimpan = rekodDikemasKini.filter(
+                    (rekod, indeks) => rekod.noKeahlian !== rekodAsal[indeks].noKeahlian
+                  );
+
+                  if (rekodPerluDisimpan.length > 0) {
+                    migrasiNoAhliFirebaseBerjalan = true;
+                    try {
+                      for (let mula = 0; mula < rekodPerluDisimpan.length; mula += 500) {
+                        const batch = writeBatch(firebaseDb);
+                        rekodPerluDisimpan.slice(mula, mula + 500).forEach((rekod) => {
+                          batch.update(doc(firebaseDb, "ahli_khairat", rekod.id), {
+                            noKeahlian: rekod.noKeahlian,
+                            tarikhKemaskini: serverTimestamp()
+                          });
+                        });
+                        await batch.commit();
+                      }
+                    } finally {
+                      migrasiNoAhliFirebaseBerjalan = false;
+                    }
+                  }
+
+                  semuaDataAhli = rekodDikemasKini;
+                  dataFirebaseSedia = true;
+                  noAhliSemasaSedia = true;
+                  segarSemuaPaparan();
+                  if (!modalBorangAhli.classList.contains("hidden")) {
+                    kemasKiniNoKeahlianBorang();
+                  }
+                } catch (err) {
+                  dataFirebaseSedia = false;
+                  noAhliSemasaSedia = false;
+                  semuaDataAhli = rekodAsal;
+                  segarSemuaPaparan();
+                  paparMesejGlobal("Gagal menukar No. Ahli rekod lama: " + err.message, "ralat");
+                }
+              }, (err) => {
+                dataFirebaseSedia = false;
+                noAhliSemasaSedia = false;
+                paparMesejGlobal("Gagal memuatkan rekod ahli dari Firebase: " + err.message, "ralat");
               });
             } else {
+              dataFirebaseSedia = false;
+              noAhliSemasaSedia = false;
               keluarDariSistem();
             }
           });
