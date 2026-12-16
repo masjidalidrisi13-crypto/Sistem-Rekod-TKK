@@ -1211,54 +1211,11 @@
             </form>
           </div>
 
-          <!-- Tetapan Sambungan Firebase Firestore -->
-          <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900">Sambungan Pangkalan Data Firebase</h3>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500">
-              Masukkan konfigurasi projek Firebase anda jika ingin menyelaraskan data ke Cloud Firestore secara masa nyata.
-            </p>
-
-            <form id="borangTetapanFirebase" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="fbApiKey" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">API Key</label>
-                <input type="text" id="fbApiKey" placeholder="AIzaSy..." class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
-              </div>
-              <div>
-                <label for="fbAuthDomain" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Auth Domain</label>
-                <input type="text" id="fbAuthDomain" placeholder="projek-anda.firebaseapp.com" class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
-              </div>
-              <div>
-                <label for="fbProjectId" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">Project ID</label>
-                <input type="text" id="fbProjectId" placeholder="projek-anda" class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
-              </div>
-              <div>
-                <label for="fbAppId" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">App ID</label>
-                <input type="text" id="fbAppId" placeholder="1:123456:web:abcdef" class="w-full rounded-full border border-slate-300 px-4 py-2 text-sm" />
-              </div>
-
-              <div class="sm:col-span-2 flex flex-wrap justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  id="butangSetSemulaFirebase"
-                  class="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
-                >
-                  Guna Mod Tempatan
-                </button>
-                <button
-                  type="submit"
-                  class="rounded-full bg-[#3d0711] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#540b18] transition shadow-sm"
-                >
-                  Simpan Konfigurasi Firebase
-                </button>
-              </div>
-            </form>
-          </div>
-
           <!-- Pengurusan Sandaran Data -->
           <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80">
             <h3 class="text-base sm:text-lg font-bold text-slate-900">Sandaran &amp; Eksport Data</h3>
             <p class="mt-1 text-xs sm:text-sm text-slate-500">
-              Muat turun salinan rekod keahlian dalam format CSV (Excel) atau JSON untuk tujuan simpanan selamat.
+              Muat turun atau import salinan rekod keahlian dalam format CSV (Excel) atau JSON.
             </p>
             <div class="mt-4 flex flex-wrap gap-3">
               <button
@@ -1275,6 +1232,14 @@
               >
                 Eksport Sandaran JSON
               </button>
+              <button
+                type="button"
+                id="butangImportJson"
+                class="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+              >
+                Import JSON
+              </button>
+              <input type="file" id="failImportJson" accept=".json,application/json" class="hidden" />
             </div>
           </div>
         </section>
@@ -1297,6 +1262,7 @@
       addDoc,
       onSnapshot,
       doc,
+      writeBatch,
       updateDoc,
       deleteDoc,
       query,
@@ -2752,51 +2718,18 @@
       paparMesejGlobal("Tetapan organisasi dan cetakan rasmi berjaya disimpan.");
     });
 
-    // Tetapan Firebase & Sandaran Eksport
+    // Sambungan Firebase & Sandaran Eksport
     function muatKonfigurasiFirebase() {
       try {
         const cfg = JSON.parse(localStorage.getItem(KUNCI_TETAPAN_FB) || "null");
         if (cfg && cfg.apiKey && cfg.projectId) {
-          document.getElementById("fbApiKey").value = cfg.apiKey || "";
-          document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
-          document.getElementById("fbProjectId").value = cfg.projectId || "";
-          document.getElementById("fbAppId").value = cfg.appId || "";
           return cfg;
         }
       } catch {
         // Abaikan ralat parsing
       }
-      document.getElementById("fbApiKey").value = konfigurasiFirebaseDefault.apiKey;
-      document.getElementById("fbAuthDomain").value = konfigurasiFirebaseDefault.authDomain;
-      document.getElementById("fbProjectId").value = konfigurasiFirebaseDefault.projectId;
-      document.getElementById("fbAppId").value = konfigurasiFirebaseDefault.appId;
       return konfigurasiFirebaseDefault;
     }
-
-    document.getElementById("borangTetapanFirebase").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const cfg = {
-        apiKey: document.getElementById("fbApiKey").value.trim(),
-        authDomain: document.getElementById("fbAuthDomain").value.trim(),
-        projectId: document.getElementById("fbProjectId").value.trim(),
-        appId: document.getElementById("fbAppId").value.trim()
-      };
-      if (!cfg.apiKey || !cfg.projectId) {
-        paparMesejGlobal("Sila isi sekurang-kurangnya API Key dan Project ID Firebase.", "ralat");
-        return;
-      }
-      localStorage.setItem(KUNCI_TETAPAN_FB, JSON.stringify(cfg));
-      paparMesejGlobal("Konfigurasi Firebase disimpan. Sila muat semula halaman untuk mengaktifkan sambungan.");
-    });
-
-    document.getElementById("butangSetSemulaFirebase").addEventListener("click", () => {
-      localStorage.removeItem(KUNCI_TETAPAN_FB);
-      document.getElementById("borangTetapanFirebase").reset();
-      gunaFirebase = false;
-      semuaDataAhli = muatDataTempatan();
-      segarSemuaPaparan();
-      paparMesejGlobal("Sistem ditukar kembali kepada Mod Simpanan Tempatan.");
-    });
 
     // Eksport CSV & JSON
     function muatTurunFail(namaFail, kandungan, jenisMime) {
@@ -2828,6 +2761,109 @@
     document.getElementById("butangEksportJson").addEventListener("click", () => {
       muatTurunFail("sandaran-tkk-masjid-al-idrisi.json", JSON.stringify(semuaDataAhli, null, 2), "application/json");
       paparMesejGlobal("Fail sandaran JSON berjaya dimuat turun.");
+    });
+
+    const medanRekodImportJson = [
+      "nama", "noKp", "kampung", "alamatRumah", "noTelefon",
+      "kawasanPengutip", "noKeahlian", "tarikhKeahlian", "catatan", "tarikhMeninggal"
+    ];
+
+    function sediakanRekodImportJson(rekod, indeks) {
+      if (!rekod || typeof rekod !== "object" || Array.isArray(rekod)) {
+        throw new Error(`Rekod ke-${indeks + 1} bukan objek yang sah.`);
+      }
+
+      const id = typeof rekod.id === "string" ? rekod.id.trim() : "";
+      if (!id || id.includes("/")) {
+        throw new Error(`ID rekod ke-${indeks + 1} tidak sah.`);
+      }
+
+      const rekodImport = { id };
+      for (const medan of medanRekodImportJson) {
+        if (Object.prototype.hasOwnProperty.call(rekod, medan)) {
+          if (typeof rekod[medan] !== "string") {
+            throw new Error(`Medan ${medan} pada rekod ke-${indeks + 1} mesti berupa teks.`);
+          }
+          rekodImport[medan] = rekod[medan];
+        }
+      }
+
+      if (!rekodImport.nama || !rekodImport.nama.trim()) {
+        throw new Error(`Nama ahli pada rekod ke-${indeks + 1} tidak boleh kosong.`);
+      }
+      return rekodImport;
+    }
+
+    const butangImportJson = document.getElementById("butangImportJson");
+    const failImportJson = document.getElementById("failImportJson");
+
+    butangImportJson.addEventListener("click", () => {
+      failImportJson.value = "";
+      failImportJson.click();
+    });
+
+    failImportJson.addEventListener("change", async () => {
+      const fail = failImportJson.files[0];
+      if (!fail) return;
+
+      try {
+        const kandungan = JSON.parse(await fail.text());
+        if (!Array.isArray(kandungan) || kandungan.length === 0) {
+          throw new Error("Fail mesti mengandungi senarai rekod ahli JSON yang tidak kosong.");
+        }
+
+        const idsImport = new Set();
+        const rekodImport = kandungan.map((rekod, indeks) => {
+          const disediakan = sediakanRekodImportJson(rekod, indeks);
+          if (idsImport.has(disediakan.id)) {
+            throw new Error(`ID "${disediakan.id}" berulang dalam fail JSON.`);
+          }
+          idsImport.add(disediakan.id);
+          return disediakan;
+        });
+
+        const rekodSemasa = new Map(semuaDataAhli.map((rekod) => [rekod.id, rekod]));
+        const bilKemasKini = rekodImport.filter((rekod) => rekodSemasa.has(rekod.id)).length;
+        const bilBaharu = rekodImport.length - bilKemasKini;
+        if (!window.confirm(
+          `Import akan menambah ${bilBaharu} rekod baharu dan mengemas kini ${bilKemasKini} rekod sedia ada berdasarkan ID. Teruskan?`
+        )) {
+          return;
+        }
+
+        const medanLalai = Object.fromEntries(medanRekodImportJson.map((medan) => [medan, ""]));
+        medanLalai.catatan = "Aktif";
+        const rekodGabungan = rekodImport.map((rekod) =>
+          selarasRekodKematian({
+            ...medanLalai,
+            ...(rekodSemasa.get(rekod.id) || {}),
+            ...rekod
+          })
+        );
+
+        if (gunaFirebase && firebaseDb) {
+          for (let mula = 0; mula < rekodGabungan.length; mula += 500) {
+            const batch = writeBatch(firebaseDb);
+            rekodGabungan.slice(mula, mula + 500).forEach((rekod) => {
+              const { id, ...data } = rekod;
+              batch.set(doc(firebaseDb, "ahli_khairat", id), {
+                ...data,
+                tarikhKemaskini: serverTimestamp()
+              }, { merge: true });
+            });
+            await batch.commit();
+          }
+        } else {
+          rekodGabungan.forEach((rekod) => rekodSemasa.set(rekod.id, rekod));
+          simpanDataTempatan(Array.from(rekodSemasa.values()));
+        }
+
+        paparMesejGlobal(`Import berjaya: ${bilBaharu} rekod baharu ditambah, ${bilKemasKini} rekod dikemas kini.`);
+      } catch (err) {
+        paparMesejGlobal("Import JSON gagal: " + err.message, "ralat");
+      } finally {
+        failImportJson.value = "";
+      }
     });
 
     // =========================================================================
