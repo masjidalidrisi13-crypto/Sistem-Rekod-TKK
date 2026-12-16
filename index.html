@@ -1737,6 +1737,15 @@
         return true;
       });
 
+      hasil.sort((a, b) => {
+        const susunanA = susunanKampungMengikutNama.get(String(a.kampung || "").trim().toLowerCase())
+          ?? pilihanKampungBorang.length;
+        const susunanB = susunanKampungMengikutNama.get(String(b.kampung || "").trim().toLowerCase())
+          ?? pilihanKampungBorang.length;
+        return susunanA - susunanB ||
+          String(a.nama || "").localeCompare(String(b.nama || ""), "ms", { sensitivity: "base" });
+      });
+
       if (hasil.length === 0) {
         tbody.innerHTML = `<tr><td colspan="12" class="py-8 px-4 text-center text-slate-500">Tiada rekod ditemui mengikut kriteria carian semasa.</td></tr>`;
         return;
@@ -2142,6 +2151,9 @@
       { nama: "T Sangkut", kod: "TS" },
       { nama: "Lain - lain", kod: "LL" }
     ];
+    const susunanKampungMengikutNama = new Map(
+      pilihanKampungBorang.map(({ nama }, indeks) => [nama.toLowerCase(), indeks])
+    );
     const pilihanKawasanPengutipBorang = pilihanKampungBorang.map(({ nama }) => nama);
     const nomborAhliSeterusnyaMengikutKod = {
       AL: 110,
