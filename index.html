@@ -1149,6 +1149,7 @@
                 <input
                   type="text"
                   id="tetapanNamaMasjid"
+                  readonly
                   class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
                 />
               </div>
@@ -1160,6 +1161,7 @@
                 <input
                   type="text"
                   id="tetapanNamaTabung"
+                  readonly
                   class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
                 />
               </div>
@@ -1171,6 +1173,7 @@
                 <input
                   type="text"
                   id="tetapanAlamatMasjid"
+                  readonly
                   class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#3d0711] focus:outline-none"
                 />
               </div>
@@ -2053,7 +2056,7 @@
       const nilaiAsal = inputNoTelefon.value;
       const posisiAsal = inputNoTelefon.selectionStart || 0;
       const bilDigitSebelum = (nilaiAsal.slice(0, posisiAsal).match(/\d/g) || []).length;
-      const digit = nilaiAsal.replace(/\D/g, "").slice(0, 11);
+      const digit = nilaiAsal.replace(/\D/g, "");
       const nilaiBerformat = digit.length > 3 ? `${digit.slice(0, 3)}-${digit.slice(3)}` : digit;
 
       inputNoTelefon.value = nilaiBerformat;
