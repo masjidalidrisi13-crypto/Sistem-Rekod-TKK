@@ -696,7 +696,7 @@
           <!-- Tajuk Utama & Nama Masjid dalam Satu Baris -->
           <div class="flex flex-wrap xl:flex-nowrap items-baseline gap-x-3 gap-y-1">
             <h1 class="text-xl sm:text-2xl xl:text-3xl font-extrabold tracking-tight text-amber-300 whitespace-normal sm:whitespace-nowrap">
-              Sistem Tabung Khairat Kematian
+              Sistem Rekod Tabung Khairat Kematian
             </h1>
             <span class="hidden sm:inline text-white/35 font-light text-xl">|</span>
             <p id="bannerNamaMasjid" class="text-lg sm:text-xl xl:text-2xl font-bold tracking-tight text-white xl:truncate">
@@ -1341,6 +1341,8 @@
     // Keadaan Global Aplikasi
     let semuaDataAhli = [];
     let modSemasa = "utama";
+    let tekanBackKeduaUntukKeluar = false;
+    let pengawalBackTelefonDipasang = false;
     let subpaparanRekod = "semua";
     let kampungDipilihDropdown = "SEMUA";
     let modCarta = "ahli";
@@ -2985,8 +2987,32 @@
       });
     }
 
+    function sediakanPengawalBackTelefon() {
+      if (!pengawalBackTelefonDipasang) {
+        window.addEventListener("popstate", () => {
+          const paparanSistemAktif = !document.getElementById("paparanSistem").classList.contains("hidden");
+          if (!paparanSistemAktif || !window.matchMedia("(max-width: 639px)").matches || tekanBackKeduaUntukKeluar) {
+            return;
+          }
+
+          if (modSemasa !== "utama") tukarHalaman("utama");
+          tekanBackKeduaUntukKeluar = true;
+        });
+        pengawalBackTelefonDipasang = true;
+      }
+
+      tekanBackKeduaUntukKeluar = false;
+      const stateSediaAda = history.state;
+      if (!stateSediaAda || stateSediaAda.tkkBackGuard !== true) {
+        history.pushState({ tkkBackGuard: true }, "", location.href);
+      }
+    }
+
     document.querySelectorAll(".nav-item").forEach((btn) => {
-      btn.addEventListener("click", () => tukarHalaman(btn.dataset.nav));
+      btn.addEventListener("click", () => {
+        if (btn.dataset.nav !== "utama") tekanBackKeduaUntukKeluar = false;
+        tukarHalaman(btn.dataset.nav);
+      });
     });
 
     // Simpan Tetapan Organisasi
@@ -3166,6 +3192,7 @@
       document.getElementById("paparanLogMasuk").classList.add("hidden");
       document.getElementById("paparanSistem").classList.remove("hidden");
       document.getElementById("infoPengguna").textContent = labelMod ? `${emelPentadbir} (${labelMod})` : emelPentadbir;
+      sediakanPengawalBackTelefon();
 
       setTarikhSemasaHeader();
       paparTetapanOrganisasiPadaUi();
