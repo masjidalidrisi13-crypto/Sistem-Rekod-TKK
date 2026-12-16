@@ -1100,21 +1100,23 @@
         <!-- ========================================================= -->
         <section id="halaman-sijil-tkk" class="halaman-kandungan hidden space-y-6">
           <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200/80">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-4">
               <div class="flex-1">
                 <h2 class="text-lg sm:text-xl font-bold text-slate-900">Sijil Keahlian Tabung Khairat Kematian (TKK)</h2>
                 <p class="mt-1 text-xs sm:text-sm text-slate-500">
                   Pilih ahli daripada senarai untuk menjana dan mencetak sijil keahlian rasmi.
                 </p>
-                <div class="mt-4 max-w-xl">
-                  <label for="pilihAhliSijil" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
-                    Pilih Nama / No. Keahlian Ahli
-                  </label>
-                  <select
-                    id="pilihAhliSijil"
-                    class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
-                  ></select>
-                  <div class="mt-3">
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                  <div>
+                    <label for="pilihAhliSijil" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                      Pilih Nama / No. Keahlian Ahli
+                    </label>
+                    <select
+                      id="pilihAhliSijil"
+                      class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+                    ></select>
+                  </div>
+                  <div>
                     <label for="carianRekodSijil" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
                       Carian Rekod
                     </label>
@@ -1132,7 +1134,7 @@
               <button
                 type="button"
                 id="butangCetakSijil"
-                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#3d0711] px-6 py-3 text-sm font-bold text-white hover:bg-[#540b18] transition shadow-md self-start md:self-end"
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#3d0711] px-6 py-3 text-sm font-bold text-white hover:bg-[#540b18] transition shadow-md self-end"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -1322,9 +1324,9 @@
       namaMasjid: "Masjid Al - Idrisi Mukim Banggol Setol",
       namaTabung: "Tabung Khairat Kematian",
       alamatMasjid: "17000 PASIR MAS,KELANTAN.",
-      pengerusi: "Tuan Haji Mohd Rosli bin Abdul Rahman",
+      pengerusi: "HJ SABRI BIN MAT DAUD",
       telefonPengerusi: "019 - 9178538",
-      setiausaha: ""
+      setiausaha: "ASRI BIN MOHD ZAIN"
     };
 
     // Keadaan Global Aplikasi
