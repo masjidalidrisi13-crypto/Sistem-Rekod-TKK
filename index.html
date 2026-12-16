@@ -1116,6 +1116,18 @@
                     id="pilihAhliSijil"
                     class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
                   ></select>
+                  <div class="mt-3">
+                    <label for="carianRekodSijil" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                      Carian Rekod
+                    </label>
+                    <input
+                      type="search"
+                      id="carianRekodSijil"
+                      placeholder="Cari kod kampung atau nama ahli..."
+                      autocomplete="off"
+                      class="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -2836,17 +2848,32 @@
       if (!sel || !bekas) return;
 
       const pilihanLama = sel.value;
-      sel.innerHTML = semuaDataAhli
+      const kataCarian = document.getElementById("carianRekodSijil").value.trim().toLowerCase();
+      const senaraiDitapis = kataCarian
+        ? semuaDataAhli.filter((a) =>
+          String(a.nama || "").toLowerCase().includes(kataCarian) ||
+          String(a.noKeahlian || "").toLowerCase().includes(kataCarian) ||
+          dapatkanKodKampung(a.kampung).toLowerCase().includes(kataCarian)
+        )
+        : semuaDataAhli;
+
+      sel.innerHTML = senaraiDitapis
         .map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.noKeahlian)} — ${escapeHtml(a.nama)} (${escapeHtml(a.noKp)})</option>`)
         .join("");
 
-      if (semuaDataAhli.some((a) => a.id === pilihanLama)) {
+      if (senaraiDitapis.length === 0) {
+        sel.innerHTML = `<option value="">Tiada rekod ditemui</option>`;
+      } else if (senaraiDitapis.some((a) => a.id === pilihanLama)) {
         sel.value = pilihanLama;
+      } else {
+        sel.value = senaraiDitapis[0].id;
       }
 
-      const ahliDipilih = semuaDataAhli.find((a) => a.id === sel.value) || semuaDataAhli[0] || null;
+      const ahliDipilih = senaraiDitapis.find((a) => a.id === sel.value) || null;
       bekas.innerHTML = janaHtmlSijil(ahliDipilih);
     }
+
+    document.getElementById("carianRekodSijil").addEventListener("input", kemasKiniSenaraiSijil);
 
     document.getElementById("pilihAhliSijil").addEventListener("change", () => {
       const id = document.getElementById("pilihAhliSijil").value;
@@ -2856,7 +2883,7 @@
 
     document.getElementById("butangCetakSijil").addEventListener("click", () => {
       const id = document.getElementById("pilihAhliSijil").value;
-      const ahli = semuaDataAhli.find((a) => a.id === id) || semuaDataAhli[0] || null;
+      const ahli = semuaDataAhli.find((a) => a.id === id) || null;
       if (!ahli) return;
       cetakDokumenRasmi(janaHtmlSijil(ahli), true);
     });
