@@ -1201,6 +1201,18 @@
                 />
               </div>
 
+              <div>
+                <label for="tetapanSetiausaha" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                  Nama Setiausaha TKK
+                </label>
+                <input
+                  type="text"
+                  id="tetapanSetiausaha"
+                  placeholder="Masukkan nama setiausaha"
+                  class="w-full rounded-full border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none"
+                />
+              </div>
+
               <div class="sm:col-span-2 flex justify-end pt-2">
                 <button
                   type="submit"
@@ -1293,7 +1305,7 @@
       alamatMasjid: "17000 PASIR MAS,KELANTAN.",
       pengerusi: "Tuan Haji Mohd Rosli bin Abdul Rahman",
       telefonPengerusi: "019 - 9178538",
-      setiausaha: "Encik Ahmad Fauzi bin Sulaiman"
+      setiausaha: ""
     };
 
     // Keadaan Global Aplikasi
@@ -1374,7 +1386,9 @@
     function dapatkanTetapanOrganisasi() {
       try {
         const simpanan = JSON.parse(localStorage.getItem(KUNCI_TETAPAN_ORG) || "null");
-        return { ...tetapanDefaultOrg, ...(simpanan || {}) };
+        const org = { ...tetapanDefaultOrg, ...(simpanan || {}) };
+        if (org.setiausaha === "Encik Ahmad Fauzi bin Sulaiman") org.setiausaha = "";
+        return org;
       } catch {
         return { ...tetapanDefaultOrg };
       }
@@ -1392,11 +1406,13 @@
       const inpAlamat = document.getElementById("tetapanAlamatMasjid");
       const inpPengerusi = document.getElementById("tetapanPengerusi");
       const inpTelefonPengerusi = document.getElementById("tetapanTelefonPengerusi");
+      const inpSetiausaha = document.getElementById("tetapanSetiausaha");
       if (inpMasjid) inpMasjid.value = org.namaMasjid;
       if (inpTabung) inpTabung.value = org.namaTabung;
       if (inpAlamat) inpAlamat.value = org.alamatMasjid;
       if (inpPengerusi) inpPengerusi.value = org.pengerusi;
       if (inpTelefonPengerusi) inpTelefonPengerusi.value = org.telefonPengerusi;
+      if (inpSetiausaha) inpSetiausaha.value = org.setiausaha;
     }
 
     function setTarikhSemasaHeader() {
@@ -2852,14 +2868,13 @@
     // Simpan Tetapan Organisasi
     document.getElementById("borangTetapanOrganisasi").addEventListener("submit", (e) => {
       e.preventDefault();
-      const orgSediaAda = dapatkanTetapanOrganisasi();
       const orgBaharu = {
         namaMasjid: document.getElementById("tetapanNamaMasjid").value.trim() || tetapanDefaultOrg.namaMasjid,
         namaTabung: document.getElementById("tetapanNamaTabung").value.trim() || tetapanDefaultOrg.namaTabung,
         alamatMasjid: document.getElementById("tetapanAlamatMasjid").value.trim() || tetapanDefaultOrg.alamatMasjid,
         pengerusi: document.getElementById("tetapanPengerusi").value.trim() || tetapanDefaultOrg.pengerusi,
         telefonPengerusi: document.getElementById("tetapanTelefonPengerusi").value.trim() || tetapanDefaultOrg.telefonPengerusi,
-        setiausaha: orgSediaAda.setiausaha
+        setiausaha: document.getElementById("tetapanSetiausaha").value.trim()
       };
       localStorage.setItem(KUNCI_TETAPAN_ORG, JSON.stringify(orgBaharu));
       paparTetapanOrganisasiPadaUi();
