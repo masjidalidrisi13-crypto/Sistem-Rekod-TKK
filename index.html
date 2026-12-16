@@ -615,8 +615,7 @@
             <input
               type="email"
               id="emelPentadbir"
-              value="pentadbir@masjidalidrisi.my"
-              placeholder="pentadbir@masjidalidrisi.my"
+              placeholder="Masukkan alamat e-mel"
               autocomplete="username"
               required
               class="w-full rounded-2xl border border-slate-300 px-5 py-3.5 text-base text-slate-900 placeholder-slate-400 focus:border-[#3d0711] focus:outline-none focus:ring-2 focus:ring-[#3d0711]/20"
@@ -631,7 +630,6 @@
               <input
                 type="password"
                 id="kataLaluanPentadbir"
-                value="admin1234"
                 placeholder="Masukkan kata laluan"
                 autocomplete="current-password"
                 required
@@ -830,7 +828,7 @@
         <!-- Status Akaun Pentadbir -->
         <div class="mt-8 pt-3 border-t border-slate-100 px-2 lg:mt-auto">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pentadbir Aktif</p>
-          <p id="infoPengguna" class="mt-0.5 truncate text-sm font-medium text-slate-600">pentadbir@masjidalidrisi.my</p>
+          <p id="infoPengguna" class="mt-0.5 truncate text-sm font-medium text-slate-600">Pentadbir</p>
         </div>
       </aside>
 
@@ -2067,6 +2065,8 @@
     // =========================================================================
     const modalBorangAhli = document.getElementById("modalBorangAhli");
     const borangAhli = document.getElementById("borangAhli");
+    const inputNamaAhli = document.getElementById("nama");
+    const inputAlamatRumah = document.getElementById("alamatRumah");
     const inputTarikhMeninggal = document.getElementById("tarikhMeninggal");
     const inputCatatan = document.getElementById("catatan");
     const bekasCatatanManual = document.getElementById("bekasCatatanManual");
@@ -2089,6 +2089,26 @@
     const butangBukaPemilihKawasanPengutip = document.getElementById("butangBukaPemilihKawasanPengutip");
     const butangTutupPemilihKawasanPengutip = document.getElementById("butangTutupPemilihKawasanPengutip");
     const barisPilihanKawasanPengutip = document.getElementById("barisPilihanKawasanPengutip");
+
+    function jadikanHurufBesar(input) {
+      const posisiMula = input.selectionStart;
+      const posisiAkhir = input.selectionEnd;
+      const nilaiAsal = input.value;
+      const nilaiHurufBesar = nilaiAsal.toUpperCase();
+
+      if (nilaiAsal === nilaiHurufBesar) return;
+
+      input.value = nilaiHurufBesar;
+      if (posisiMula !== null && posisiAkhir !== null) {
+        input.setSelectionRange(
+          nilaiAsal.slice(0, posisiMula).toUpperCase().length,
+          nilaiAsal.slice(0, posisiAkhir).toUpperCase().length
+        );
+      }
+    }
+
+    inputNamaAhli.addEventListener("input", () => jadikanHurufBesar(inputNamaAhli));
+    inputAlamatRumah.addEventListener("input", () => jadikanHurufBesar(inputAlamatRumah));
 
     function kemasKiniFormatNoKp() {
       const nilaiAsal = inputNoKp.value;
@@ -2639,10 +2659,10 @@
       kemasKiniNoKeahlianBorang();
       const idSedia = document.getElementById("ahliId").value.trim();
       const payload = {
-        nama: document.getElementById("nama").value.trim(),
+        nama: inputNamaAhli.value.trim().toUpperCase(),
         noKp: document.getElementById("noKp").value.trim(),
         kampung: kampungUntukSimpan,
-        alamatRumah: document.getElementById("alamatRumah").value.trim(),
+        alamatRumah: inputAlamatRumah.value.trim().toUpperCase(),
         noTelefon: document.getElementById("noTelefon").value.trim(),
         kawasanPengutip: kawasanPengutipUntukSimpan,
         noKeahlian: document.getElementById("noKeahlian").value.trim(),
@@ -3230,7 +3250,7 @@
         }
       }
 
-      masukKeSistem(emel || "pentadbir@masjidalidrisi.my", "Mod Demo");
+      masukKeSistem(emel, "Mod Demo");
     });
 
     document.getElementById("butangLogKeluar").addEventListener("click", async () => {
